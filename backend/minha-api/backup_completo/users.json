@@ -1,0 +1,87 @@
+[
+  {
+    "_id": "6a31c48934c48baf6c448bdc",
+    "nome": "Administrador",
+    "email": "admin@creche.com",
+    "senha": "$2b$10$BosZIHXQvJbX7zo/.QAJC.XzTAtGOGohnB6Ee4gUty7AEGHRbpl.m",
+    "foto": "",
+    "tipo": "admin",
+    "status": "ativo",
+    "createdAt": "2026-06-16T21:47:53.603Z",
+    "updatedAt": "2026-06-16T21:47:53.603Z",
+    "__v": 0
+  },
+  {
+    "_id": "6a31da827a6b1787d5b73f1d",
+    "nome": "kenzo de jesus",
+    "email": "brunokiarenjesus@gmail.com",
+    "senha": "$2b$10$uPVpvQNdm3KWXMA5uFaDcOKdKtfTRE7gVFCOx/z6aD7MRHy2uk6Bu",
+    "foto": "",
+    "tipo": "secretario\n",
+    "status": "ativo",
+    "createdAt": "2026-06-16T23:21:38.949Z",
+    "updatedAt": "2026-06-16T23:21:38.949Z",
+    "__v": 0
+  },
+  {
+    "_id": "6a31dbe58f617af4f433e830",
+    "nome": "Secret�rio",
+    "email": "secretario@creche.com",
+    "senha": "$2b$10$skeIo14BbOtlpb/EpwgVmuolMtu3vPkI1oayVcGCHSacLxacauzm.",
+    "foto": "",
+    "tipo": "secretario",
+    "status": "ativo",
+    "createdAt": "2026-06-16T23:27:33.105Z",
+    "updatedAt": "2026-06-16T23:27:33.105Z",
+    "__v": 0
+  },
+  {
+    "_id": "6a31e5ab4008a453c30b1f22",
+    "nome": "ricardo jesus",
+    "email": "ricardojesus@gmail.com",
+    "senha": "$2b$10$lnQh2zbTU.ap46qI1ZYQtuPH6VqK6eS/aUI8V3l9VQ1hu7YDKtq/2",
+    "foto": "",
+    "tipo": "educador",
+    "status": "ativo",
+    "createdAt": "2026-06-17T00:09:15.197Z",
+    "updatedAt": "2026-06-17T00:09:15.197Z",
+    "__v": 0
+  },
+  {
+    "_id": "6a31ea43cadbcf7ed7bca6c6",
+    "nome": "helio kenzo",
+    "email": "heliokenzo@gmail.com",
+    "senha": "$2b$10$044zqXon4jh7jvIOzslE/e016PoRusCOG4IaRor4/dkMlA9d8KA7G",
+    "foto": "",
+    "tipo": "responsavel",
+    "status": "ativo",
+    "createdAt": "2026-06-17T00:28:51.547Z",
+    "updatedAt": "2026-06-17T01:03:50.630Z",
+    "__v": 0,
+    "telefone": "993821994"
+  },
+  {
+    "_id": "6a31ee5ea86031eb99a9124d",
+    "nome": "Maria Silva",
+    "email": "maria@email.com",
+    "senha": "$2b$10$flvIVnmA8ypArhnlx.ZVee4vCAVxDjM0CRh/QlYF8fzvAYaVRO7um",
+    "foto": "",
+    "tipo": "responsavel",
+    "status": "ativo",
+    "createdAt": "2026-06-17T00:46:22.749Z",
+    "updatedAt": "2026-06-17T00:46:22.749Z",
+    "__v": 0
+  },
+  {
+    "_id": "6a37bb41558fbf30ac6c8a9a",
+    "nome": "Bruno De Jesus",
+    "email": "brunokiaren12@gmail.com",
+    "senha": "$2b$10$bkGEK70LJb/GUnLX7kEZk.o7UKWvOyly.6bUrBJFrZFoJPXYHMELS",
+    "foto": "",
+    "tipo": "admin",
+    "status": "ativo",
+    "createdAt": "2026-06-21T10:21:53.926Z",
+    "updatedAt": "2026-06-21T10:21:53.926Z",
+    "__v": 0
+  }
+]

@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relatórios - Secretário</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background: #f0f2f5; font-family: 'Segoe UI', sans-serif; display: flex; }
+        
+        /* ===== SIDEBAR ===== */
+        .sidebar {
+            min-height: 100vh;
+            background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+            color: white;
+            padding: 0;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+            width: 260px;
+            flex-shrink: 0;
+            transition: all 0.3s ease;
+        }
+        .sidebar-brand {
+            padding: 25px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .sidebar-brand i { font-size: 2rem; color: #8b5cf6; }
+        .sidebar-brand h4 { margin: 0; font-weight: 700; font-size: 1.2rem; }
+        .sidebar-brand span { font-size: 0.7rem; color: #94a3b8; display: block; }
+        .sidebar-menu { padding: 15px 10px; }
+        .sidebar-menu .menu-label { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 1px; color: #64748b; padding: 10px 15px 5px; font-weight: 600; }
+        .sidebar a {
+            color: #cbd5e1;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 18px;
+            border-radius: 10px;
+            margin-bottom: 3px;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+        .sidebar a i { width: 20px; text-align: center; }
+        .sidebar a:hover { background: rgba(139, 92, 246, 0.15); color: white; transform: translateX(5px); }
+        .sidebar a.active { background: #8b5cf6; color: white; box-shadow: 0 4px 15px rgba(139, 92, 246, 0.4); }
+        .sidebar a .badge-sidebar { margin-left: auto; background: #ef4444; color: white; font-size: 0.65rem; padding: 2px 8px; border-radius: 20px; }
+        .sidebar hr { border-color: rgba(255,255,255,0.05); margin: 15px 20px; }
+        .sidebar .logout-btn { color: #f87171; }
+        .sidebar .logout-btn:hover { background: rgba(239, 68, 68, 0.15); color: #fca5a5; }
+
+        /* ===== MAIN ===== */
+        .main-content { padding: 25px 30px; flex: 1; min-height: 100vh; }
+        .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; flex-wrap: wrap; gap: 15px; }
+        .top-bar .page-title h2 { margin: 0; font-weight: 700; color: #0f172a; display: flex; align-items: center; gap: 10px; }
+        .top-bar .page-title h2 i { color: #8b5cf6; }
+        .top-bar .user-info { display: flex; align-items: center; gap: 15px; background: white; padding: 8px 20px 8px 15px; border-radius: 50px; box-shadow: 0 2px 10px rgba(0,0,0,0.04); }
+        .top-bar .user-info .avatar { width: 38px; height: 38px; border-radius: 50%; background: #8b5cf6; color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+        .top-bar .user-info .user-name { font-weight: 600; color: #0f172a; font-size: 0.9rem; }
+        .top-bar .user-info .badge-role { background: #8b5cf6; color: white; padding: 3px 12px; border-radius: 20px; font-size: 0.65rem; font-weight: 600; }
+
+        .card { background: white; padding: 25px; border-radius: 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 25px; }
+        .card h3 { margin-top: 0; margin-bottom: 20px; color: #0f172a; display: flex; align-items: center; gap: 10px; }
+        .card h3 i { color: #8b5cf6; }
+
+        .btn { padding: 10px 20px; border: none; border-radius: 10px; cursor: pointer; font-weight: 600; transition: all 0.3s ease; display: inline-flex; align-items: center; gap: 8px; }
+        .btn-primary { background: #8b5cf6; color: white; }
+        .btn-primary:hover { background: #7c3aed; transform: translateY(-2px); }
+        .btn-secondary { background: #64748b; color: white; }
+        .btn-secondary:hover { background: #475569; transform: translateY(-2px); }
+        .btn-success { background: #10b981; color: white; }
+        .btn-success:hover { background: #059669; transform: translateY(-2px); }
+        .btn-warning { background: #f59e0b; color: white; }
+        .btn-warning:hover { background: #d97706; transform: translateY(-2px); }
+        .btn-danger { background: #ef4444; color: white; }
+        .btn-danger:hover { background: #dc2626; transform: translateY(-2px); }
+
+        .empty-state { text-align: center; padding: 40px 20px; color: #94a3b8; }
+        .empty-state i { font-size: 3rem; margin-bottom: 15px; display: block; color: #cbd5e1; }
+
+        .toast-container { position: fixed; top: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; }
+        .toast { padding: 15px 25px; border-radius: 12px; color: white; font-weight: 500; box-shadow: 0 5px 20px rgba(0,0,0,0.2); animation: slideInRight 0.5s ease; min-width: 250px; display: flex; align-items: center; gap: 12px; }
+        .toast.success { background: #10b981; }
+        .toast.error { background: #ef4444; }
+        .toast.info { background: #8b5cf6; }
+        .toast.warning { background: #f59e0b; }
+        @keyframes slideInRight { from { opacity: 0; transform: translateX(100px); } to { opacity: 1; transform: translateX(0); } }
+
+        .relatorio-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+        .relatorio-card { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); text-align: center; transition: all 0.3s ease; cursor: pointer; border: 2px solid transparent; }
+        .relatorio-card:hover { transform: translateY(-5px); box-shadow: 0 12px 30px rgba(0,0,0,0.08); border-color: #8b5cf6; }
+        .relatorio-card i { font-size: 3rem; color: #8b5cf6; margin-bottom: 15px; display: block; }
+        .relatorio-card h4 { color: #0f172a; font-weight: 600; }
+        .relatorio-card p { color: #94a3b8; font-size: 0.9rem; }
+
+        .menu-toggle { display: none; position: fixed; top: 15px; left: 15px; z-index: 1060; background: #0f172a; color: white; border: none; padding: 12px 15px; border-radius: 10px; font-size: 1.2rem; cursor: pointer; }
+        .sidebar-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1040; }
+        .sidebar-overlay.active { display: block; }
+
+        .table-responsive { overflow-x: auto; }
+        .table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+        .table thead { background: #f8fafc; }
+        .table th { text-align: left; padding: 12px 15px; font-weight: 600; color: #475569; border-bottom: 2px solid #e2e8f0; }
+        .table td { padding: 12px 15px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+        .table tbody tr:hover { background: #f8fafc; }
+
+        .status-badge { padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; display: inline-block; text-transform: capitalize; }
+        .status-badge.pago { background: #d1fae5; color: #065f46; }
+        .status-badge.pendente { background: #fef3c7; color: #92400e; }
+        .status-badge.atrasado { background: #fecaca; color: #991b1b; }
+        .status-badge.presente { background: #d1fae5; color: #065f46; }
+        .status-badge.ausente { background: #fecaca; color: #991b1b; }
+        .status-badge.atraso { background: #fef3c7; color: #92400e; }
+
+        .resumo-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-bottom: 20px; }
+        .resumo-item { background: #f8fafc; padding: 15px; border-radius: 10px; text-align: center; }
+        .resumo-item .numero { font-size: 1.5rem; font-weight: 700; }
+        .resumo-item .label { font-size: 0.8rem; color: #64748b; }
+        .resumo-item .numero.verde { color: #10b981; }
+        .resumo-item .numero.vermelho { color: #ef4444; }
+        .resumo-item .numero.amarelo { color: #f59e0b; }
+        .resumo-item .numero.azul { color: #8b5cf6; }
+
+        @media (max-width: 768px) {
+            .sidebar { position: fixed; left: -280px; width: 280px; z-index: 1050; transition: left 0.3s ease; height: 100vh; }
+            .sidebar.open { left: 0; }
+            .menu-toggle { display: flex !important; }
+            .main-content { padding: 20px; }
+            .top-bar { flex-direction: column; align-items: flex-start; }
+            .relatorio-grid { grid-template-columns: 1fr; }
+            .resumo-cards { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Menu Toggle Mobile -->
+<button class="menu-toggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+<div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+<!-- SIDEBAR -->
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+        <i class="fas fa-user-tie"></i>
+        <div>
+            <h4>Creche System</h4>
+            <span>Secretaria</span>
+        </div>
+    </div>
+    <div class="sidebar-menu">
+        <div class="menu-label">Dashboard</div>
+        <a href="/pages/secretario/dashboard.html"><i class="fas fa-chart-line"></i> Dashboard</a>
+        <div class="menu-label" style="margin-top: 15px;">Cadastros</div>
+        <a href="/pages/secretario/alunos.html"><i class="fas fa-child"></i> Alunos</a>
+        <a href="/pages/secretario/responsaveis.html"><i class="fas fa-users"></i> Responsáveis</a>
+        <a href="/pages/secretario/educadores.html"><i class="fas fa-chalkboard-teacher"></i> Educadores</a>
+        <a href="/pages/secretario/turmas.html"><i class="fas fa-school"></i> Turmas</a>
+        <div class="menu-label" style="margin-top: 15px;">Gestão</div>
+        <a href="/pages/secretario/frequencia.html"><i class="fas fa-clipboard-list"></i> Frequência</a>
+        <a href="/pages/secretario/financeiro.html"><i class="fas fa-coins"></i> Financeiro</a>
+        <a href="/pages/secretario/mensalidades.html"><i class="fas fa-calendar-check"></i> Mensalidades</a>
+        <div class="menu-label" style="margin-top: 15px;">Relatórios</div>
+        <a href="/pages/secretario/relatorios.html" class="active"><i class="fas fa-file-alt"></i> Relatórios</a>
+        <hr>
+        <a href="#" class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Sair</a>
+    </div>
+</div>
+
+<!-- MAIN -->
+<div class="main-content">
+    <div class="top-bar">
+        <div class="page-title">
+            <h2><i class="fas fa-file-alt"></i> Relatórios</h2>
+            <p>Gere relatórios do sistema</p>
+        </div>
+        <div class="user-info">
+            <div class="avatar" id="avatarInicial">S</div>
+            <div>
+                <div class="user-name" id="nomeUsuario">Carregando...</div>
+                <div style="font-size: 0.7rem; color: #94a3b8;">Secretário(a)</div>
+            </div>
+            <span class="badge-role">Secretaria</span>
+        </div>
+    </div>
+
+    <div class="relatorio-grid">
+        <div class="relatorio-card" onclick="gerarRelatorio('alunos')">
+            <i class="fas fa-child"></i>
+            <h4>Relatório de Alunos</h4>
+            <p>Lista completa de alunos matriculados</p>
+            <button class="btn btn-primary"><i class="fas fa-download"></i> Gerar</button>
+        </div>
+
+        <div class="relatorio-card" onclick="gerarRelatorio('financeiro')">
+            <i class="fas fa-coins"></i>
+            <h4>Relatório Financeiro</h4>
+            <p>Resumo de pagamentos e mensalidades</p>
+            <button class="btn btn-primary"><i class="fas fa-download"></i> Gerar</button>
+        </div>
+
+        <div class="relatorio-card" onclick="gerarRelatorio('frequencia')">
+            <i class="fas fa-clipboard-list"></i>
+            <h4>Relatório de Frequência</h4>
+            <p>Resumo de presenças e faltas dos alunos</p>
+            <button class="btn btn-primary"><i class="fas fa-download"></i> Gerar</button>
+        </div>
+
+        <div class="relatorio-card" onclick="gerarRelatorio('educadores')">
+            <i class="fas fa-chalkboard-teacher"></i>
+            <h4>Relatório de Educadores</h4>
+            <p>Lista completa de educadores</p>
+            <button class="btn btn-primary"><i class="fas fa-download"></i> Gerar</button>
+        </div>
+
+        <div class="relatorio-card" onclick="gerarRelatorio('frequencia-educadores')">
+            <i class="fas fa-user-clock"></i>
+            <h4>Frequência de Educadores</h4>
+            <p>Resumo de presenças dos educadores</p>
+            <button class="btn btn-primary"><i class="fas fa-download"></i> Gerar</button>
+        </div>
+
+        <div class="relatorio-card" onclick="gerarRelatorio('turmas')">
+            <i class="fas fa-school"></i>
+            <h4>Relatório de Turmas</h4>
+            <p>Lista de turmas e capacidade</p>
+            <button class="btn btn-primary"><i class="fas fa-download"></i> Gerar</button>
+        </div>
+    </div>
+
+    <div class="card mt-4" id="resultadoRelatorio" style="display:none;">
+        <h3><i class="fas fa-file-alt"></i> Resultado do Relatório</h3>
+        <div id="conteudoRelatorio"></div>
+    </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+/* ============================================
+   VERSÃO COMPLETA E CORRIGIDA - RELATÓRIOS
+   ============================================ */
+
+/* =========================
+   CONFIGURAÇÕES
+========================= */
+const API_URL = "http://127.0.0.1:5000";
+const token = localStorage.getItem("token");
+const user = JSON.parse(localStorage.getItem("user") || "{}");
+
+/* =========================
+   AUTH - VERIFICAÇÃO (CORRIGIDA)
+========================= */
+console.log('🔍 DADOS NO LOCALSTORAGE:');
+console.log('  - Token:', token ? token.substring(0, 20) + '...' : '❌ NÃO ENCONTRADO');
+console.log('  - User completo:', user);
+console.log('  - User.tipo:', user.tipo);
+console.log('  - User.role:', user.role);
+console.log('  - User._id:', user._id);
+console.log('  - User.id:', user.id);
+
+if (!token) {
+    console.warn('🔒 Token não encontrado, redirecionando para login...');
+    window.location.href = "/pages/auth/login.html";
+}
+
+const userId = user.id || user._id;
+const userTipo = (user.tipo || user.role || user.type || '').toLowerCase().trim();
+
+console.log('📌 Tipo normalizado:', userTipo);
+
+if (!userId) {
+    console.warn('🔒 Usuário sem ID, redirecionando...');
+    localStorage.clear();
+    window.location.href = "/pages/auth/login.html";
+}
+
+const tiposPermitidos = ['secretario', 'secretária', 'secretaria', 'sec'];
+const isSecretario = tiposPermitidos.includes(userTipo) || 
+                     userTipo.includes('secret') ||
+                     (userTipo === 'admin' && user.email?.toLowerCase().includes('secret'));
+
+console.log('✅ É secretário?', isSecretario);
+
+if (!isSecretario) {
+    console.warn('🔒 Acesso negado. Tipo recebido:', userTipo);
+    alert(`⚠️ Acesso negado!\n\nSeu tipo de usuário é: "${userTipo || 'não definido'}"`);
+    localStorage.clear();
+    window.location.href = "/pages/auth/login.html";
+}
+
+console.log('✅ Relatórios - Usuário autenticado:', {
+    id: userId,
+    nome: user.nome,
+    email: user.email,
+    tipo: userTipo
+});
+
+document.getElementById("nomeUsuario").textContent = user.nome || "Secretário(a)";
+document.getElementById("avatarInicial").textContent = (user.nome || "S").charAt(0).toUpperCase();
+
+/* =========================
+   FUNÇÃO PARA EXTRAIR ARRAY
+========================= */
+function extractArray(data) {
+    if (Array.isArray(data)) return data;
+    if (data && data.data && Array.isArray(data.data)) return data.data;
+    if (data && data.items && Array.isArray(data.items)) return data.items;
+    if (data && data.resultados && Array.isArray(data.resultados)) return data.resultados;
+    if (data && data.alunos && Array.isArray(data.alunos)) return data.alunos;
+    if (data && data.pagamentos && Array.isArray(data.pagamentos)) return data.pagamentos;
+    if (data && data.frequencias && Array.isArray(data.frequencias)) return data.frequencias;
+    return [];
+}
+
+/* =========================
+   TOAST NOTIFICATIONS
+========================= */
+function showToast(msg, type = "info", duration = 3000) {
+    const container = document.getElementById("toastContainer");
+    const toast = document.createElement("div");
+    toast.className = `toast ${type}`;
+    const iconMap = { 
+        success: 'fa-check-circle', 
+        error: 'fa-exclamation-circle', 
+        warning: 'fa-exclamation-triangle',
+        info: 'fa-info-circle' 
+    };
+    toast.innerHTML = `<i class="fas ${iconMap[type] || iconMap.info}"></i><span>${msg}</span>`;
+    container.appendChild(toast);
+    setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateX(100px)';
+        toast.style.transition = 'all 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+    }, duration);
+}
+
+/* =========================
+   TOGGLE SIDEBAR
+========================= */
+function toggleSidebar() {
+    document.getElementById("sidebar").classList.toggle("open");
+    document.querySelector(".sidebar-overlay").classList.toggle("active");
+}
+
+/* =========================
+   LOGOUT
+========================= */
+function logout() {
+    if (confirm("Tem certeza que deseja sair?")) {
+        localStorage.clear();
+        window.location.href = "/pages/auth/login.html";
+    }
+}
+
+/* =========================
+   FORMATAR MOEDA
+========================= */
+function formatCurrency(value) {
+    if (!value && value !== 0) return '0 Kz';
+    try {
+        return new Intl.NumberFormat('pt-AO', {
+            style: 'currency', 
+            currency: 'AOA', 
+            minimumFractionDigits: 0, 
+            maximumFractionDigits: 0
+        }).format(value).replace('AOA', 'Kz');
+    } catch {
+        return value + ' Kz';
+    }
+}
+
+/* =========================
+   GERAR RELATÓRIO (CORRIGIDO)
+========================= */
+async function gerarRelatorio(tipo) {
+    const container = document.getElementById("conteudoRelatorio");
+    const divResultado = document.getElementById("resultadoRelatorio");
+    divResultado.style.display = "block";
+    container.innerHTML = '<div class="empty-state"><i class="fas fa-spinner fa-spin"></i><p>Gerando relatório...</p></div>';
+
+    // Mapeamento de rotas
+    const rotas = {
+        'alunos': '/api/secretario/relatorios/alunos',
+        'financeiro': '/api/secretario/relatorios/financeiro',
+        'frequencia': '/api/secretario/relatorios/frequencia',
+        'educadores': '/api/secretario/relatorios/educadores',
+        'frequencia-educadores': '/api/secretario/relatorios/frequencia-educadores',
+        'turmas': '/api/secretario/relatorios/turmas'
+    };
+
+    const url = `${API_URL}${rotas[tipo] || '/api/secretario/relatorios/' + tipo}`;
+    console.log('🔄 Gerando relatório:', url);
+
+    try {
+        const res = await fetch(url, { 
+            headers: { 
+                "Authorization": "Bearer " + token,
+                "Accept": "application/json"
+            } 
+        });
+
+        if (res.status === 401) {
+            showToast("Sessão expirada. Faça login novamente.", "error");
+            localStorage.clear();
+            setTimeout(() => window.location.href = "/pages/auth/login.html", 1500);
+            return;
+        }
+
+        if (res.status === 403) {
+            showToast("❌ Acesso negado para gerar este relatório.", "error");
+            container.innerHTML = `
+                <div class="empty-state" style="color:#ef4444;">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <h4 style="color:#ef4444;">Acesso Negado</h4>
+                    <p>Você não tem permissão para gerar este relatório.</p>
+                </div>
+            `;
+            return;
+        }
+
+        if (!res.ok) {
+            throw new Error(`Erro ${res.status}: ${res.statusText}`);
+        }
+
+        const data = await res.json();
+        console.log('📊 Dados recebidos:', data);
+
+        let html = '';
+
+        switch(tipo) {
+            case 'alunos':
+                html = gerarRelatorioAlunos(data);
+                break;
+            case 'financeiro':
+                html = gerarRelatorioFinanceiro(data);
+                break;
+            case 'frequencia':
+                html = gerarRelatorioFrequencia(data);
+                break;
+            case 'educadores':
+                html = gerarRelatorioEducadores(data);
+                break;
+            case 'frequencia-educadores':
+                html = gerarRelatorioFrequenciaEducadores(data);
+                break;
+            case 'turmas':
+                html = gerarRelatorioTurmas(data);
+                break;
+            default:
+                html = `<div class="empty-state"><i class="fas fa-file-alt"></i><p>Relatório gerado com sucesso!</p></div>`;
+        }
+
+        container.innerHTML = html;
+        showToast("✅ Relatório gerado com sucesso!", "success");
+
+    } catch (error) {
+        console.error('❌ Erro ao gerar relatório:', error);
+        container.innerHTML = `
+            <div class="empty-state" style="color:#ef4444;">
+                <i class="fas fa-exclamation-triangle"></i>
+                <h4 style="color:#ef4444;">Erro ao gerar relatório</h4>
+                <p>${error.message || 'Tente novamente mais tarde'}</p>
+                <button class="btn btn-primary" onclick="gerarRelatorio('${tipo}')" style="margin-top:15px;">
+                    <i class="fas fa-redo"></i> Tentar novamente
+                </button>
+            </div>
+        `;
+        showToast("❌ Erro ao gerar relatório", "error");
+    }
+}
+
+/* =========================
+   RELATÓRIO DE ALUNOS
+========================= */
+function gerarRelatorioAlunos(data) {
+    const alunos = extractArray(data);
+    const total = alunos.length || data.total || 0;
+    
+    let html = `
+        <div class="resumo-cards">
+            <div class="resumo-item">
+                <div class="numero azul">${total}</div>
+                <div class="label">Total de Alunos</div>
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Nome</th>
+                        <th>Turma</th>
+                        <th>Responsável</th>
+                        <th>Contato</th>
+                    </tr>
+                </thead>
+                <tbody>
+    `;
+
+    if (alunos.length === 0) {
+        html += `<tr><td colspan="5" class="text-center">Nenhum aluno encontrado</td></tr>`;
+    } else {
+        alunos.forEach((a, i) => {
+            html += `<tr>
+                <td>${i+1}</td>
+                <td><strong>${a.nome || 'Sem nome'}</strong></td>
+                <td>${a.turma || 'Sem turma'}</td>
+                <td>${a.responsavel || '-'}</td>
+                <td>${a.contato || '-'}</td>
+            </tr>`;
+        });
+    }
+
+    html += `</tbody></table></div>`;
+    return html;
+}
+
+/* =========================
+   RELATÓRIO FINANCEIRO
+========================= */
+function gerarRelatorioFinanceiro(data) {
+    const pagamentos = extractArray(data.pagamentos || data);
+    
+    let html = `
+        <div class="resumo-cards">
+            <div class="resumo-item"><div class="numero verde">${formatCurrency(data.totalPago || 0)}</div><div class="label">Total Pago</div></div>
+            <div class="resumo-item"><div class="numero amarelo">${formatCurrency(data.totalPendente || 0)}</div><div class="label">Total Pendente</div></div>
+            <div class="resumo-item"><div class="numero vermelho">${formatCurrency(data.totalAtrasado || 0)}</div><div class="label">Total Atrasado</div></div>
+            <div class="resumo-item"><div class="numero azul">${formatCurrency(data.totalGeral || 0)}</div><div class="label">Total Geral</div></div>
+        </div>
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Aluno</th>
+                        <th>Valor</th>
+                        <th>Mês</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+    `;
+
+    if (pagamentos.length === 0) {
+        html += `<tr><td colspan="5" class="text-center">Nenhum pagamento encontrado</td></tr>`;
+    } else {
+        pagamentos.forEach((p, i) => {
+            html += `<tr>
+                <td>${i+1}</td>
+                <td>${p.aluno?.nome || p.nome_aluno || 'Aluno'}</td>
+                <td>${formatCurrency(p.valor || 0)}</td>
+                <td>${p.mes || 'N/A'}</td>
+                <td><span class="status-badge ${p.status || 'pendente'}">${p.status || 'pendente'}</span></td>
+            </tr>`;
+        });
+    }
+
+    html += `</tbody></table></div>`;
+    return html;
+}
+
+/* =========================
+   RELATÓRIO DE FREQUÊNCIA (ALUNOS)
+========================= */
+function gerarRelatorioFrequencia(data) {
+    const frequencias = extractArray(data.frequencias || data);
+    
+    let html = `
+        <div class="resumo-cards">
+            <div class="resumo-item"><div class="numero verde">${data.presentes || 0}</div><div class="label">✅ Presentes</div></div>
+            <div class="resumo-item"><div class="numero vermelho">${data.faltas || 0}</div><div class="label">❌ Faltas</div></div>
+            <div class="resumo-item"><div class="numero amarelo">${data.atrasos || 0}</div><div class="label">⏳ Atrasos</div></div>
+            <div class="resumo-item"><div class="numero azul">${data.total || 0}</div><div class="label">📊 Total</div></div>
+        </div>
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Aluno</th>
+                        <th>Turma</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+    `;
+
+    if (frequencias.length === 0) {
+        html += `<tr><td colspan="4" class="text-center">Nenhuma frequência encontrada</td></tr>`;
+    } else {
+        frequencias.forEach((f, i) => {
+            html += `<tr>
+                <td>${i+1}</td>
+                <td>${f.aluno?.nome || f.nome || 'Aluno'}</td>
+                <td>${f.turma || 'Sem turma'}</td>
+                <td><span class="status-badge ${f.status || 'pendente'}">${f.status || 'Não marcado'}</span></td>
+            </tr>`;
+        });
+    }
+
+    html += `</tbody></table></div>`;
+    return html;
+}
+
+/* =========================
+   RELATÓRIO DE EDUCADORES
+========================= */
+function gerarRelatorioEducadores(data) {
+    const educadores = extractArray(data);
+    
+    let html = `
+        <div class="resumo-cards">
+            <div class="resumo-item"><div class="numero azul">${educadores.length}</div><div class="label">Total de Educadores</div></div>
+        </div>
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Nome</th>
+                        <th>Email</th>
+                        <th>Função</th>
+                        <th>Telefone</th>
+                    </tr>
+                </thead>
+                <tbody>
+    `;
+
+    if (educadores.length === 0) {
+        html += `<tr><td colspan="5" class="text-center">Nenhum educador encontrado</td></tr>`;
+    } else {
+        educadores.forEach((e, i) => {
+            html += `<tr>
+                <td>${i+1}</td>
+                <td><strong>${e.nome || 'Sem nome'}</strong></td>
+                <td>${e.email || '-'}</td>
+                <td><span class="badge" style="background:${e.funcao === 'Coordenador' ? '#8b5cf6' : e.funcao === 'Auxiliar' ? '#f59e0b' : '#10b981'}; color:white; padding:4px 12px; border-radius:20px;">${e.funcao || 'Educador'}</span></td>
+                <td>${e.telefone || '-'}</td>
+            </tr>`;
+        });
+    }
+
+    html += `</tbody></table></div>`;
+    return html;
+}
+
+/* =========================
+   RELATÓRIO DE FREQUÊNCIA - EDUCADORES
+========================= */
+function gerarRelatorioFrequenciaEducadores(data) {
+    const frequencias = extractArray(data.frequencias || data);
+    
+    let html = `
+        <div class="resumo-cards">
+            <div class="resumo-item"><div class="numero verde">${data.presentes || 0}</div><div class="label">✅ Presentes</div></div>
+            <div class="resumo-item"><div class="numero vermelho">${data.faltas || 0}</div><div class="label">❌ Ausentes</div></div>
+            <div class="resumo-item"><div class="numero amarelo">${data.atrasos || 0}</div><div class="label">⏳ Atrasos</div></div>
+            <div class="resumo-item"><div class="numero azul">${data.total || 0}</div><div class="label">📊 Total</div></div>
+        </div>
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Educador</th>
+                        <th>Função</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+    `;
+
+    if (frequencias.length === 0) {
+        html += `<tr><td colspan="4" class="text-center">Nenhuma frequência encontrada</td></tr>`;
+    } else {
+        frequencias.forEach((f, i) => {
+            html += `<tr>
+                <td>${i+1}</td>
+                <td>${f.nome || 'Educador'}</td>
+                <td>${f.funcao || 'Educador'}</td>
+                <td><span class="status-badge ${f.status || 'pendente'}">${f.status || 'Não marcado'}</span></td>
+            </tr>`;
+        });
+    }
+
+    html += `</tbody></table></div>`;
+    return html;
+}
+
+/* =========================
+   RELATÓRIO DE TURMAS
+========================= */
+function gerarRelatorioTurmas(data) {
+    const turmas = extractArray(data);
+    
+    let html = `
+        <div class="resumo-cards">
+            <div class="resumo-item"><div class="numero azul">${turmas.length}</div><div class="label">Total de Turmas</div></div>
+        </div>
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Nome</th>
+                        <th>Capacidade</th>
+                        <th>Sala</th>
+                        <th>Horário</th>
+                    </tr>
+                </thead>
+                <tbody>
+    `;
+
+    if (turmas.length === 0) {
+        html += `<tr><td colspan="5" class="text-center">Nenhuma turma encontrada</td></tr>`;
+    } else {
+        turmas.forEach((t, i) => {
+            html += `<tr>
+                <td>${i+1}</td>
+                <td><strong>${t.nome || 'Sem nome'}</strong></td>
+                <td>${t.capacidade || 'N/A'}</td>
+                <td>${t.sala || 'N/A'}</td>
+                <td>${t.horario || 'N/A'}</td>
+            </tr>`;
+        });
+    }
+
+    html += `</tbody></table></div>`;
+    return html;
+}
+
+/* =========================
+   INICIALIZAR
+========================= */
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('🚀 Página de Relatórios iniciada');
+
+    document.addEventListener('click', function(e) {
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.querySelector('.sidebar-overlay');
+        const toggle = document.querySelector('.menu-toggle');
+        
+        if (window.innerWidth <= 768) {
+            if (sidebar && !sidebar.contains(e.target) && toggle && !toggle.contains(e.target)) {
+                sidebar.classList.remove('open');
+                if (overlay) overlay.classList.remove('active');
+            }
+        }
+    });
+});
+
+console.log('✅ Página de Relatórios carregada!');
+console.log('📌 Para debug, verifique:');
+console.log('  - Token:', token ? '✅ Presente' : '❌ Ausente');
+console.log('  - Usuário:', user.nome || '❌ Não definido');
+console.log('  - Tipo:', userTipo);
+console.log('  - É secretário?', isSecretario);
+</script>
+</body>
+</html>

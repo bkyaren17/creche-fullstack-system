@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Turmas - Creche System</title>
+
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: #f4f6fb;
+        display: flex;
+    }
+
+    /* ===== SIDEBAR ===== */
+    .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 260px;
+        height: 100%;
+        background: #0f172a;
+        color: #fff;
+        padding: 25px 20px;
+        overflow-y: auto;
+        z-index: 1000;
+        transition: transform 0.3s ease;
+    }
+
+    .sidebar h3 {
+        font-size: 1.3rem;
+        margin-bottom: 25px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid #1e293b;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .sidebar h3 i {
+        font-size: 1.8rem;
+        color: #4e73df;
+    }
+
+    .sidebar a {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: #cbd5e1;
+        text-decoration: none;
+        padding: 12px 15px;
+        border-radius: 10px;
+        margin-bottom: 5px;
+        transition: all 0.3s ease;
+        font-size: 0.95rem;
+    }
+
+    .sidebar a i {
+        width: 20px;
+        font-size: 1.1rem;
+    }
+
+    .sidebar a:hover {
+        background: #1e293b;
+        color: #fff;
+        transform: translateX(5px);
+    }
+
+    .sidebar a.active {
+        background: #1e293b;
+        color: #fff;
+        border-left: 3px solid #4e73df;
+    }
+
+    .sidebar hr {
+        border: none;
+        border-top: 1px solid #1e293b;
+        margin: 15px 0;
+    }
+
+    .sidebar .logout-btn {
+        color: #ef4444;
+        margin-top: 10px;
+    }
+
+    .sidebar .logout-btn:hover {
+        background: #450a0a;
+        color: #fca5a5;
+    }
+
+    /* ===== MAIN ===== */
+    .main {
+        margin-left: 260px;
+        padding: 30px;
+        flex: 1;
+        min-height: 100vh;
+    }
+
+    .main-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .main-header h2 {
+        margin: 0;
+        color: #0f172a;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .main-header h2 i {
+        color: #4e73df;
+    }
+
+    .main-header .user-info {
+        color: #64748b;
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .main-header .user-info i {
+        margin-right: 5px;
+    }
+
+    /* ===== CARDS ===== */
+    .card {
+        background: white;
+        padding: 25px;
+        border-radius: 15px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        margin-bottom: 25px;
+    }
+
+    .card h3 {
+        margin-top: 0;
+        margin-bottom: 20px;
+        color: #0f172a;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .card h3 i {
+        color: #4e73df;
+    }
+
+    /* ===== FORM ===== */
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        margin-bottom: 15px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .form-group label {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #475569;
+    }
+
+    .form-group input,
+    .form-group select {
+        padding: 10px 15px;
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+        background: #f8fafc;
+        width: 100%;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+        border-color: #4e73df;
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(78, 115, 223, 0.15);
+        background: #fff;
+    }
+
+    .form-group input.is-invalid,
+    .form-group select.is-invalid {
+        border-color: #ef4444;
+    }
+
+    .form-group .error-message {
+        font-size: 0.8rem;
+        color: #ef4444;
+        display: none;
+    }
+
+    .form-group .error-message.show {
+        display: block;
+    }
+
+    .btn {
+        padding: 12px 30px;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    .btn:active {
+        transform: translateY(0);
+    }
+
+    .btn-primary {
+        background: #4e73df;
+        color: #fff;
+    }
+
+    .btn-primary:hover {
+        background: #2e59d9;
+    }
+
+    .btn-success {
+        background: #10b981;
+        color: #fff;
+    }
+
+    .btn-success:hover {
+        background: #059669;
+    }
+
+    .btn-warning {
+        background: #f59e0b;
+        color: #fff;
+    }
+
+    .btn-warning:hover {
+        background: #d97706;
+    }
+
+    .btn-danger {
+        background: #ef4444;
+        color: #fff;
+    }
+
+    .btn-danger:hover {
+        background: #dc2626;
+    }
+
+    .btn-secondary {
+        background: #64748b;
+        color: #fff;
+    }
+
+    .btn-secondary:hover {
+        background: #475569;
+    }
+
+    .btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none !important;
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 10px;
+    }
+
+    /* ===== TABELA ===== */
+    .table-container {
+        overflow-x: auto;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.95rem;
+    }
+
+    table thead {
+        background: #f8fafc;
+    }
+
+    table th {
+        text-align: left;
+        padding: 12px 15px;
+        font-weight: 600;
+        color: #475569;
+        border-bottom: 2px solid #e2e8f0;
+        white-space: nowrap;
+    }
+
+    table td {
+        padding: 12px 15px;
+        border-bottom: 1px solid #f1f5f9;
+        vertical-align: middle;
+    }
+
+    table tbody tr:hover {
+        background: #f8fafc;
+    }
+
+    table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .actions {
+        display: flex;
+        gap: 5px;
+        flex-wrap: wrap;
+    }
+
+    .actions .btn {
+        padding: 5px 12px;
+        font-size: 0.8rem;
+        border-radius: 6px;
+    }
+
+    .actions .btn i {
+        font-size: 0.8rem;
+    }
+
+    /* ===== TOAST ===== */
+    .toast-container {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .toast {
+        padding: 15px 25px;
+        border-radius: 12px;
+        color: white;
+        font-weight: 500;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        animation: slideInRight 0.5s ease;
+        min-width: 250px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .toast.success {
+        background: #10b981;
+    }
+
+    .toast.error {
+        background: #ef4444;
+    }
+
+    .toast.info {
+        background: #4e73df;
+    }
+
+    .toast i {
+        font-size: 1.2rem;
+    }
+
+    @keyframes slideInRight {
+        from {
+            opacity: 0;
+            transform: translateX(100px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    /* ===== LOADING ===== */
+    .loading-spinner {
+        text-align: center;
+        padding: 40px;
+        color: #94a3b8;
+    }
+
+    .loading-spinner i {
+        font-size: 2rem;
+        animation: spin 1s linear infinite;
+        display: block;
+        margin-bottom: 10px;
+    }
+
+    @keyframes spin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+
+    /* ===== EMPTY STATE ===== */
+    .empty-state {
+        text-align: center;
+        padding: 40px 20px;
+        color: #94a3b8;
+    }
+
+    .empty-state i {
+        font-size: 3rem;
+        margin-bottom: 15px;
+        display: block;
+        color: #cbd5e1;
+    }
+
+    .empty-state h4 {
+        color: #475569;
+        margin-bottom: 10px;
+    }
+
+    /* ===== BADGE ===== */
+    .badge {
+        display: inline-block;
+        padding: 3px 10px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        background: #e2e8f0;
+        color: #475569;
+    }
+
+    .badge.active {
+        background: #d1fae5;
+        color: #065f46;
+    }
+
+    .badge.inactive {
+        background: #fecaca;
+        color: #991b1b;
+    }
+
+    .badge-info {
+        background: #dbeafe;
+        color: #1e40af;
+    }
+
+    /* ===== MOBILE ===== */
+    .menu-toggle {
+        display: none;
+        position: fixed;
+        top: 20px;
+        left: 20px;
+        z-index: 1001;
+        background: #0f172a;
+        color: white;
+        border: none;
+        padding: 12px 15px;
+        border-radius: 10px;
+        font-size: 1.2rem;
+        cursor: pointer;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+    }
+
+    .menu-toggle:hover {
+        background: #1e293b;
+    }
+
+    .overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0,0,0,0.5);
+        z-index: 999;
+    }
+
+    .overlay.active {
+        display: block;
+    }
+
+    @media (max-width: 768px) {
+        .sidebar {
+            transform: translateX(-100%);
+            width: 280px;
+        }
+
+        .sidebar.open {
+            transform: translateX(0);
+        }
+
+        .main {
+            margin-left: 0;
+            padding: 20px;
+        }
+
+        .main-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .menu-toggle {
+            display: flex !important;
+        }
+
+        .actions {
+            flex-direction: column;
+        }
+    }
+</style>
+</head>
+<body>
+
+<!-- Menu Toggle (Mobile) -->
+<button class="menu-toggle" onclick="toggleSidebar()">
+    <i class="fas fa-bars"></i>
+</button>
+
+<!-- Overlay -->
+<div class="overlay" onclick="toggleSidebar()"></div>
+
+<!-- SIDEBAR -->
+<div class="sidebar" id="sidebar">
+    <h3>
+        <i class="fas fa-user-shield"></i>
+        Admin
+    </h3>
+
+    <a href="/pages/admin/dashboard.html">
+        <i class="fas fa-chart-line"></i> Dashboard
+    </a>
+    <a href="/pages/alunos/index.html">
+        <i class="fas fa-child"></i> Alunos
+    </a>
+    <a href="/pages/turmas/index.html" class="active">
+        <i class="fas fa-school"></i> Turmas
+    </a>
+    <a href="/pages/frequencia/index.html">
+        <i class="fas fa-clipboard-list"></i> Frequência
+    </a>
+    <a href="/pages/financeiro/index.html">
+        <i class="fas fa-coins"></i> Finanças
+    </a>
+
+    <hr>
+
+    <a href="#" class="logout-btn" onclick="logout()">
+        <i class="fas fa-sign-out-alt"></i> Sair
+    </a>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+    <div class="main-header">
+        <h2>
+            <i class="fas fa-school"></i>
+            Gestão de Turmas
+        </h2>
+        <div class="user-info">
+            <i class="fas fa-user-circle"></i>
+            <span id="userName">Carregando...</span>
+        </div>
+    </div>
+
+    <!-- FORM CRUD -->
+    <div class="card">
+        <h3>
+            <i class="fas fa-plus-circle"></i>
+            <span id="formTitle">Cadastrar Turma</span>
+        </h3>
+
+        <form id="turmaForm" novalidate>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="nome">
+                        <i class="fas fa-tag"></i> Nome da Turma *
+                    </label>
+                    <input type="text" id="nome" placeholder="Ex: Turma A, Berçário, Maternal" required>
+                    <div class="error-message" id="nomeError">Nome da turma é obrigatório</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="capacidade">
+                        <i class="fas fa-users"></i> Capacidade
+                    </label>
+                    <input type="number" id="capacidade" placeholder="Ex: 20" min="1" max="50">
+                </div>
+
+                <div class="form-group">
+                    <label for="sala">
+                        <i class="fas fa-door-open"></i> Sala
+                    </label>
+                    <input type="text" id="sala" placeholder="Ex: Sala 01, Sala A">
+                </div>
+
+                <div class="form-group">
+                    <label for="horario">
+                        <i class="fas fa-clock"></i> Horário
+                    </label>
+                    <input type="text" id="horario" placeholder="Ex: 08:00 - 12:00">
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="submitBtn">
+                    <i class="fas fa-save"></i> <span id="btnText">Salvar</span>
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="limparForm()">
+                    <i class="fas fa-undo"></i> Limpar
+                </button>
+                <button type="button" class="btn btn-warning" id="cancelBtn" style="display: none;" onclick="cancelarEdicao()">
+                    <i class="fas fa-times"></i> Cancelar
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- LISTA -->
+    <div class="card">
+        <h3>
+            <i class="fas fa-list"></i>
+            Lista de Turmas
+            <span id="totalTurmas" style="font-size: 0.8rem; color: #94a3b8; font-weight: normal;"></span>
+        </h3>
+
+        <div class="table-container" id="tableContainer">
+            <div class="loading-spinner">
+                <i class="fas fa-spinner"></i>
+                <p>Carregando turmas...</p>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+/* =========================
+   CONFIGURAÇÕES
+========================= */
+const API_URL = "http://127.0.0.1:5000";
+
+/* =========================
+   AUTH - VERIFICAÇÃO (ADMIN E SECRETÁRIO)
+========================= */
+const token = localStorage.getItem("token");
+const user = JSON.parse(localStorage.getItem("user") || "{}");
+
+// 🔥 PERMITIR APENAS ADMIN E SECRETÁRIO
+if (!token || !user || (!user.id && !user._id) || (user.tipo !== "admin" && user.tipo !== "secretario")) {
+    showToast("Acesso negado. Apenas administradores e secretários podem acessar.", "error");
+    setTimeout(() => {
+        window.location.href = "/pages/auth/login.html";
+    }, 1500);
+}
+
+let editId = null;
+let isSubmitting = false;
+
+// Exibir nome do usuário
+document.addEventListener('DOMContentLoaded', function() {
+    const userNameEl = document.getElementById('userName');
+    userNameEl.textContent = user.nome || 'Usuário';
+    
+    // Carregar turmas
+    loadTurmas();
+});
+
+/* =========================
+   FUNÇÃO PARA TOAST
+========================= */
+function showToast(message, type = 'info') {
+    const container = document.getElementById('toastContainer');
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    
+    const iconMap = {
+        success: 'fa-check-circle',
+        error: 'fa-exclamation-circle',
+        info: 'fa-info-circle'
+    };
+    
+    toast.innerHTML = `
+        <i class="fas ${iconMap[type] || iconMap.info}"></i>
+        <span>${message}</span>
+    `;
+    
+    container.appendChild(toast);
+    
+    setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateX(100px)';
+        setTimeout(() => toast.remove(), 500);
+    }, 3000);
+}
+
+/* =========================
+   LOGOUT
+========================= */
+function logout() {
+    if (confirm('Tem certeza que deseja sair?')) {
+        localStorage.clear();
+        showToast('Saindo...', 'info');
+        setTimeout(() => {
+            window.location.href = "/pages/auth/login.html";
+        }, 500);
+    }
+}
+
+/* =========================
+   TOGGLE SIDEBAR (MOBILE)
+========================= */
+function toggleSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.querySelector('.overlay');
+    sidebar.classList.toggle('open');
+    overlay.classList.toggle('active');
+}
+
+/* =========================
+   LOAD TURMAS
+========================= */
+async function loadTurmas() {
+    const tableContainer = document.getElementById('tableContainer');
+
+    try {
+        const res = await fetch(`${API_URL}/api/turmas`, {
+            headers: {
+                "Authorization": "Bearer " + token,
+                "Accept": "application/json"
+            }
+        });
+
+        if (!res.ok) {
+            if (res.status === 401) {
+                showToast('Sessão expirada. Faça login novamente.', 'error');
+                setTimeout(() => {
+                    window.location.href = "/pages/auth/login.html";
+                }, 1500);
+                return;
+            }
+            throw new Error(`Erro ${res.status}: ${res.statusText}`);
+        }
+
+        const data = await res.json();
+
+        if (!data || data.length === 0) {
+            tableContainer.innerHTML = `
+                <div class="empty-state">
+                    <i class="fas fa-school"></i>
+                    <h4>Nenhuma turma cadastrada</h4>
+                    <p>Comece cadastrando a primeira turma!</p>
+                </div>
+            `;
+            document.getElementById('totalTurmas').textContent = '';
+            return;
+        }
+
+        // Atualizar contador
+        document.getElementById('totalTurmas').textContent = `(${data.length} turmas)`;
+
+        // Montar tabela
+        let html = `
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Nome</th>
+                        <th>Capacidade</th>
+                        <th>Alunos</th>
+                        <th>Sala</th>
+                        <th>Horário</th>
+                        <th>Status</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+        `;
+
+        data.forEach((t, index) => {
+            const totalAlunos = t.alunos?.length || 0;
+            const statusClass = t.ativo !== false ? 'active' : 'inactive';
+            const statusText = t.ativo !== false ? 'Ativa' : 'Inativa';
+
+            html += `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td><strong>${t.nome}</strong></td>
+                    <td>${t.capacidade || 'N/A'}</td>
+                    <td><span class="badge badge-info">${totalAlunos}</span></td>
+                    <td>${t.sala || 'N/A'}</td>
+                    <td>${t.horario || 'N/A'}</td>
+                    <td><span class="badge ${statusClass}">${statusText}</span></td>
+                    <td>
+                        <div class="actions">
+                            <button class="btn btn-warning" onclick="editarTurma('${t._id}','${t.nome.replace(/'/g, "\\'")}','${t.capacidade || ''}','${t.sala || ''}','${t.horario || ''}')">
+                                <i class="fas fa-edit"></i> Editar
+                            </button>
+                            <button class="btn btn-danger" onclick="deletarTurma('${t._id}')">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        });
+
+        html += `</tbody></table>`;
+        tableContainer.innerHTML = html;
+
+    } catch (error) {
+        console.error('Erro ao carregar turmas:', error);
+        tableContainer.innerHTML = `
+            <div class="empty-state">
+                <i class="fas fa-exclamation-triangle" style="color: #ef4444;"></i>
+                <h4>Erro ao carregar dados</h4>
+                <p>${error.message || 'Não foi possível carregar as turmas.'}</p>
+                <button class="btn btn-primary" onclick="loadTurmas()" style="margin-top: 15px;">
+                    <i class="fas fa-redo"></i> Tentar novamente
+                </button>
+            </div>
+        `;
+        showToast('Erro ao carregar turmas', 'error');
+    }
+}
+
+/* =========================
+   SALVAR (CREATE / UPDATE)
+========================= */
+document.getElementById('turmaForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    if (isSubmitting) return;
+
+    const nome = document.getElementById('nome').value.trim();
+    const capacidade = document.getElementById('capacidade').value;
+    const sala = document.getElementById('sala').value.trim();
+    const horario = document.getElementById('horario').value.trim();
+
+    // Validações
+    let isValid = true;
+
+    if (!nome || nome.length < 2) {
+        document.getElementById('nome').classList.add('is-invalid');
+        document.getElementById('nomeError').classList.add('show');
+        isValid = false;
+    } else {
+        document.getElementById('nome').classList.remove('is-invalid');
+        document.getElementById('nomeError').classList.remove('show');
+    }
+
+    if (!isValid) {
+        showToast('❌ Por favor, preencha o nome da turma', 'error');
+        return;
+    }
+
+    isSubmitting = true;
+    const submitBtn = document.getElementById('submitBtn');
+    const btnText = document.getElementById('btnText');
+    
+    submitBtn.disabled = true;
+    btnText.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Salvando...';
+
+    const body = { 
+        nome,
+        capacidade: capacidade ? parseInt(capacidade) : 20,
+        sala: sala || 'N/A',
+        horario: horario || 'N/A'
+    };
+
+    try {
+        let res;
+        
+        if (editId) {
+            // UPDATE
+            res = await fetch(`${API_URL}/api/turmas/${editId}`, {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": "Bearer " + token,
+                    "Accept": "application/json"
+                },
+                body: JSON.stringify(body)
+            });
+
+            if (!res.ok) throw new Error('Erro ao atualizar turma');
+            
+            showToast('✅ Turma atualizada com sucesso!', 'success');
+            cancelarEdicao();
+        } else {
+            // CREATE
+            res = await fetch(`${API_URL}/api/turmas`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": "Bearer " + token,
+                    "Accept": "application/json"
+                },
+                body: JSON.stringify(body)
+            });
+
+            if (!res.ok) {
+                const errorData = await res.json();
+                throw new Error(errorData.message || 'Erro ao criar turma');
+            }
+            
+            showToast('✅ Turma cadastrada com sucesso!', 'success');
+            limparForm();
+        }
+
+        await loadTurmas();
+
+    } catch (error) {
+        console.error('Erro ao salvar:', error);
+        showToast(`❌ ${error.message}`, 'error');
+    } finally {
+        isSubmitting = false;
+        submitBtn.disabled = false;
+        btnText.textContent = editId ? 'Atualizar' : 'Salvar';
+    }
+});
+
+/* =========================
+   EDITAR TURMA
+========================= */
+function editarTurma(id, nome, capacidade, sala, horario) {
+    editId = id;
+    
+    document.getElementById('nome').value = nome || '';
+    document.getElementById('capacidade').value = capacidade || '';
+    document.getElementById('sala').value = sala || '';
+    document.getElementById('horario').value = horario || '';
+    
+    document.getElementById('formTitle').textContent = '✏️ Editar Turma';
+    document.getElementById('btnText').textContent = 'Atualizar';
+    document.getElementById('submitBtn').innerHTML = '<i class="fas fa-save"></i> <span id="btnText">Atualizar</span>';
+    document.getElementById('cancelBtn').style.display = 'inline-flex';
+    
+    // Scroll para o formulário
+    document.querySelector('.card').scrollIntoView({ behavior: 'smooth' });
+    
+    showToast('✏️ Editando turma...', 'info');
+}
+
+/* =========================
+   CANCELAR EDIÇÃO
+========================= */
+function cancelarEdicao() {
+    editId = null;
+    limparForm();
+    document.getElementById('formTitle').textContent = 'Cadastrar Turma';
+    document.getElementById('btnText').textContent = 'Salvar';
+    document.getElementById('submitBtn').innerHTML = '<i class="fas fa-save"></i> <span id="btnText">Salvar</span>';
+    document.getElementById('cancelBtn').style.display = 'none';
+}
+
+/* =========================
+   DELETAR TURMA
+========================= */
+async function deletarTurma(id) {
+    if (!id) {
+        showToast('ID da turma inválido', 'error');
+        return;
+    }
+
+    if (!confirm('⚠️ Tem certeza que deseja excluir esta turma?\n\nEsta ação não pode ser desfeita!')) {
+        return;
+    }
+
+    try {
+        const res = await fetch(`${API_URL}/api/turmas/${id}`, {
+            method: "DELETE",
+            headers: {
+                "Authorization": "Bearer " + token,
+                "Accept": "application/json"
+            }
+        });
+
+        if (!res.ok) {
+            if (res.status === 401) {
+                showToast('Sessão expirada. Faça login novamente.', 'error');
+                setTimeout(() => {
+                    window.location.href = "/pages/auth/login.html";
+                }, 1500);
+                return;
+            }
+            const error = await res.json();
+            throw new Error(error.message || 'Erro ao excluir turma');
+        }
+
+        showToast('🗑️ Turma excluída com sucesso!', 'success');
+        
+        // Se estiver editando a turma excluída, cancelar edição
+        if (editId === id) {
+            cancelarEdicao();
+        }
+        
+        await loadTurmas();
+
+    } catch (error) {
+        console.error('Erro ao excluir turma:', error);
+        showToast(`❌ ${error.message}`, 'error');
+    }
+}
+
+/* =========================
+   LIMPAR FORMULÁRIO
+========================= */
+function limparForm() {
+    document.getElementById('nome').value = '';
+    document.getElementById('capacidade').value = '';
+    document.getElementById('sala').value = '';
+    document.getElementById('horario').value = '';
+    
+    document.getElementById('nome').classList.remove('is-invalid');
+    document.getElementById('nomeError').classList.remove('show');
+}
+
+// Limpar validações ao digitar
+document.getElementById('nome').addEventListener('input', function() {
+    if (this.value.length >= 2) {
+        this.classList.remove('is-invalid');
+        document.getElementById('nomeError').classList.remove('show');
+    }
+});
+
+console.log('🏫 Sistema de Turmas inicializado');
+console.log('👤 Usuário:', user.nome || 'Administrador');
+</script>
+
+</body>
+</html>

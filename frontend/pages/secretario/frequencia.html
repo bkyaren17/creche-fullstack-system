@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Frequência de Educadores - Secretário</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background: #f0f2f5; font-family: 'Segoe UI', sans-serif; display: flex; }
+        
+        /* ===== SIDEBAR ===== */
+        .sidebar {
+            min-height: 100vh;
+            background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+            color: white;
+            padding: 0;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+            width: 260px;
+            flex-shrink: 0;
+            transition: all 0.3s ease;
+        }
+        .sidebar-brand {
+            padding: 25px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .sidebar-brand i { font-size: 2rem; color: #8b5cf6; }
+        .sidebar-brand h4 { margin: 0; font-weight: 700; font-size: 1.2rem; }
+        .sidebar-brand span { font-size: 0.7rem; color: #94a3b8; display: block; }
+        .sidebar-menu { padding: 15px 10px; }
+        .sidebar-menu .menu-label { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 1px; color: #64748b; padding: 10px 15px 5px; font-weight: 600; }
+        .sidebar a {
+            color: #cbd5e1;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 18px;
+            border-radius: 10px;
+            margin-bottom: 3px;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+        .sidebar a i { width: 20px; text-align: center; }
+        .sidebar a:hover { background: rgba(139, 92, 246, 0.15); color: white; transform: translateX(5px); }
+        .sidebar a.active { background: #8b5cf6; color: white; box-shadow: 0 4px 15px rgba(139, 92, 246, 0.4); }
+        .sidebar a .badge-sidebar { margin-left: auto; background: #ef4444; color: white; font-size: 0.65rem; padding: 2px 8px; border-radius: 20px; }
+        .sidebar hr { border-color: rgba(255,255,255,0.05); margin: 15px 20px; }
+        .sidebar .logout-btn { color: #f87171; }
+        .sidebar .logout-btn:hover { background: rgba(239, 68, 68, 0.15); color: #fca5a5; }
+
+        /* ===== MAIN ===== */
+        .main-content { padding: 25px 30px; flex: 1; min-height: 100vh; }
+        .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; flex-wrap: wrap; gap: 15px; }
+        .top-bar .page-title h2 { margin: 0; font-weight: 700; color: #0f172a; display: flex; align-items: center; gap: 10px; }
+        .top-bar .page-title h2 i { color: #8b5cf6; }
+        .top-bar .user-info { display: flex; align-items: center; gap: 15px; background: white; padding: 8px 20px 8px 15px; border-radius: 50px; box-shadow: 0 2px 10px rgba(0,0,0,0.04); }
+        .top-bar .user-info .avatar { width: 38px; height: 38px; border-radius: 50%; background: #8b5cf6; color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+        .top-bar .user-info .user-name { font-weight: 600; color: #0f172a; font-size: 0.9rem; }
+        .top-bar .user-info .badge-role { background: #8b5cf6; color: white; padding: 3px 12px; border-radius: 20px; font-size: 0.65rem; font-weight: 600; }
+
+        .card { background: white; padding: 25px; border-radius: 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 25px; }
+        .card h3 { margin-top: 0; margin-bottom: 20px; color: #0f172a; display: flex; align-items: center; gap: 10px; }
+        .card h3 i { color: #8b5cf6; }
+
+        .btn { padding: 10px 20px; border: none; border-radius: 10px; cursor: pointer; font-weight: 600; transition: all 0.3s ease; display: inline-flex; align-items: center; gap: 8px; }
+        .btn-primary { background: #8b5cf6; color: white; }
+        .btn-primary:hover { background: #7c3aed; transform: translateY(-2px); }
+        .btn-success { background: #10b981; color: white; }
+        .btn-success:hover { background: #059669; transform: translateY(-2px); }
+        .btn-danger { background: #ef4444; color: white; }
+        .btn-danger:hover { background: #dc2626; transform: translateY(-2px); }
+        .btn-warning { background: #f59e0b; color: white; }
+        .btn-warning:hover { background: #d97706; transform: translateY(-2px); }
+        .btn-secondary { background: #64748b; color: white; }
+        .btn-secondary:hover { background: #475569; transform: translateY(-2px); }
+        .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
+
+        table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+        table thead { background: #f8fafc; }
+        table th { text-align: left; padding: 12px 15px; font-weight: 600; color: #475569; border-bottom: 2px solid #e2e8f0; }
+        table td { padding: 12px 15px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+        table tbody tr:hover { background: #f8fafc; }
+
+        .empty-state { text-align: center; padding: 40px 20px; color: #94a3b8; }
+        .empty-state i { font-size: 3rem; margin-bottom: 15px; display: block; color: #cbd5e1; }
+
+        .toast-container { position: fixed; top: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; }
+        .toast { padding: 15px 25px; border-radius: 12px; color: white; font-weight: 500; box-shadow: 0 5px 20px rgba(0,0,0,0.2); animation: slideInRight 0.5s ease; min-width: 250px; display: flex; align-items: center; gap: 12px; }
+        .toast.success { background: #10b981; }
+        .toast.error { background: #ef4444; }
+        .toast.info { background: #8b5cf6; }
+        .toast.warning { background: #f59e0b; }
+        @keyframes slideInRight { from { opacity: 0; transform: translateX(100px); } to { opacity: 1; transform: translateX(0); } }
+
+        .filter-bar { display: flex; gap: 15px; align-items: center; margin-bottom: 20px; flex-wrap: wrap; }
+        .filter-bar label { font-weight: 600; color: #475569; margin-bottom: 0; }
+        .filter-bar input[type="date"] { padding: 10px 15px; border: 2px solid #e2e8f0; border-radius: 10px; font-size: 0.95rem; background: #f8fafc; transition: all 0.3s ease; }
+        .filter-bar input[type="date"]:focus { border-color: #8b5cf6; outline: none; box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.15); }
+        .filter-bar select { padding: 10px 15px; border: 2px solid #e2e8f0; border-radius: 10px; font-size: 0.95rem; background: #f8fafc; }
+
+        .status-badge { padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; display: inline-block; }
+        .status-badge.presente { background: #d1fae5; color: #065f46; }
+        .status-badge.ausente { background: #fecaca; color: #991b1b; }
+        .status-badge.atraso { background: #fef3c7; color: #92400e; }
+
+        .btn-actions { display: flex; gap: 5px; flex-wrap: wrap; }
+        .btn-status { padding: 5px 12px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.75rem; color: white; transition: all 0.3s ease; }
+        .btn-status:hover { transform: scale(1.05); }
+        .btn-status.presente { background: #10b981; }
+        .btn-status.presente:hover { background: #059669; }
+        .btn-status.ausente { background: #ef4444; }
+        .btn-status.ausente:hover { background: #dc2626; }
+        .btn-status.atraso { background: #f59e0b; }
+        .btn-status.atraso:hover { background: #d97706; }
+
+        .menu-toggle { display: none; position: fixed; top: 15px; left: 15px; z-index: 1060; background: #0f172a; color: white; border: none; padding: 12px 15px; border-radius: 10px; font-size: 1.2rem; cursor: pointer; }
+        .sidebar-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1040; }
+        .sidebar-overlay.active { display: block; }
+
+        .resumo-frequencia {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .resumo-item {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .resumo-item .numero {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        .resumo-item .label {
+            font-size: 0.8rem;
+            color: #64748b;
+        }
+        .resumo-item .numero.verde { color: #10b981; }
+        .resumo-item .numero.vermelho { color: #ef4444; }
+        .resumo-item .numero.amarelo { color: #f59e0b; }
+        .resumo-item .numero.azul { color: #8b5cf6; }
+
+        @media (max-width: 768px) {
+            .sidebar { position: fixed; left: -280px; width: 280px; z-index: 1050; transition: left 0.3s ease; height: 100vh; }
+            .sidebar.open { left: 0; }
+            .menu-toggle { display: flex !important; }
+            .main-content { padding: 20px; }
+            .top-bar { flex-direction: column; align-items: flex-start; }
+            .filter-bar { flex-direction: column; align-items: stretch; }
+            .resumo-frequencia { grid-template-columns: 1fr 1fr; }
+            table { font-size: 0.8rem; }
+            table th, table td { padding: 8px 10px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Menu Toggle Mobile -->
+<button class="menu-toggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+<div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+<!-- SIDEBAR -->
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+        <i class="fas fa-user-tie"></i>
+        <div>
+            <h4>Creche System</h4>
+            <span>Secretaria</span>
+        </div>
+    </div>
+    <div class="sidebar-menu">
+        <div class="menu-label">Dashboard</div>
+        <a href="/pages/secretario/dashboard.html"><i class="fas fa-chart-line"></i> Dashboard</a>
+        <div class="menu-label" style="margin-top: 15px;">Cadastros</div>
+        <a href="/pages/secretario/alunos.html"><i class="fas fa-child"></i> Alunos</a>
+        <a href="/pages/secretario/responsaveis.html"><i class="fas fa-users"></i> Responsáveis</a>
+        <a href="/pages/secretario/educadores.html"><i class="fas fa-chalkboard-teacher"></i> Educadores</a>
+        <a href="/pages/secretario/turmas.html"><i class="fas fa-school"></i> Turmas</a>
+        <div class="menu-label" style="margin-top: 15px;">Gestão</div>
+        <a href="/pages/secretario/frequencia.html" class="active"><i class="fas fa-clipboard-list"></i> Frequência</a>
+        <a href="/pages/secretario/financeiro.html"><i class="fas fa-coins"></i> Financeiro</a>
+        <a href="/pages/secretario/mensalidades.html"><i class="fas fa-calendar-check"></i> Mensalidades</a>
+        <div class="menu-label" style="margin-top: 15px;">Relatórios</div>
+        <a href="/pages/secretario/relatorios.html"><i class="fas fa-file-alt"></i> Relatórios</a>
+        <hr>
+        <a href="#" class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Sair</a>
+    </div>
+</div>
+
+<!-- MAIN -->
+<div class="main-content">
+    <div class="top-bar">
+        <div class="page-title">
+            <h2><i class="fas fa-clipboard-list"></i> Frequência de Educadores</h2>
+            <p>Registre e consulte a frequência dos educadores</p>
+        </div>
+        <div class="user-info">
+            <div class="avatar" id="avatarInicial">S</div>
+            <div>
+                <div class="user-name" id="nomeUsuario">Carregando...</div>
+                <div style="font-size: 0.7rem; color: #94a3b8;">Secretário(a)</div>
+            </div>
+            <span class="badge-role">Secretaria</span>
+        </div>
+    </div>
+
+    <!-- Resumo -->
+    <div class="card">
+        <h3><i class="fas fa-chart-pie"></i> Resumo do Dia</h3>
+        <div class="resumo-frequencia" id="resumoContainer">
+            <div class="resumo-item">
+                <div class="numero verde" id="totalPresentes">0</div>
+                <div class="label">✅ Presentes</div>
+            </div>
+            <div class="resumo-item">
+                <div class="numero amarelo" id="totalAtrasos">0</div>
+                <div class="label">⏳ Atrasos</div>
+            </div>
+            <div class="resumo-item">
+                <div class="numero vermelho" id="totalAusentes">0</div>
+                <div class="label">❌ Ausentes</div>
+            </div>
+            <div class="resumo-item">
+                <div class="numero azul" id="totalEducadoresDia">0</div>
+                <div class="label">📊 Total</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3><i class="fas fa-filter"></i> Filtros</h3>
+        <div class="filter-bar">
+            <label><i class="fas fa-calendar-alt"></i> Data:</label>
+            <input type="date" id="dataInput" />
+            <label><i class="fas fa-user-tag"></i> Função:</label>
+            <select id="filtroFuncao">
+                <option value="">Todas</option>
+                <option value="Educador">Educador</option>
+                <option value="Auxiliar">Auxiliar</option>
+                <option value="Coordenador">Coordenador</option>
+                <option value="Monitor">Monitor</option>
+            </select>
+            <button class="btn btn-primary" onclick="loadFrequencia()"><i class="fas fa-search"></i> Filtrar</button>
+            <button class="btn btn-secondary" onclick="setToday()"><i class="fas fa-calendar-day"></i> Hoje</button>
+            <button class="btn btn-success" onclick="marcarTodos('presente')"><i class="fas fa-check-double"></i> Todos Presentes</button>
+        </div>
+        <div id="tableContainer"><div class="empty-state"><i class="fas fa-spinner fa-spin"></i><p>Carregando...</p></div></div>
+    </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+/* ============================================
+   VERSÃO CORRIGIDA - FREQUÊNCIA DE EDUCADORES
+   USANDO ROTAS EXISTENTES
+   ============================================ */
+
+/* =========================
+   CONFIGURAÇÕES
+========================= */
+const API_URL = "http://127.0.0.1:5000";
+const token = localStorage.getItem("token");
+const user = JSON.parse(localStorage.getItem("user") || "{}");
+
+/* =========================
+   AUTH - VERIFICAÇÃO
+========================= */
+console.log('🔍 DADOS NO LOCALSTORAGE:');
+console.log('  - Token:', token ? token.substring(0, 20) + '...' : '❌ NÃO ENCONTRADO');
+console.log('  - User completo:', user);
+console.log('  - User.tipo:', user.tipo);
+console.log('  - User.role:', user.role);
+
+if (!token) {
+    console.warn('🔒 Token não encontrado, redirecionando para login...');
+    window.location.href = "/pages/auth/login.html";
+}
+
+const userId = user.id || user._id;
+const userTipo = (user.tipo || user.role || user.type || '').toLowerCase().trim();
+
+console.log('📌 Tipo normalizado:', userTipo);
+
+if (!userId) {
+    console.warn('🔒 Usuário sem ID, redirecionando...');
+    localStorage.clear();
+    window.location.href = "/pages/auth/login.html";
+}
+
+const tiposPermitidos = ['secretario', 'secretária', 'secretaria', 'sec'];
+const isSecretario = tiposPermitidos.includes(userTipo) || 
+                     userTipo.includes('secret') ||
+                     (userTipo === 'admin' && user.email?.toLowerCase().includes('secret'));
+
+console.log('✅ É secretário?', isSecretario);
+
+if (!isSecretario) {
+    console.warn('🔒 Acesso negado. Tipo recebido:', userTipo);
+    alert(`⚠️ Acesso negado!\n\nSeu tipo de usuário é: "${userTipo || 'não definido'}"`);
+    localStorage.clear();
+    window.location.href = "/pages/auth/login.html";
+}
+
+document.getElementById("nomeUsuario").textContent = user.nome || "Secretário(a)";
+document.getElementById("avatarInicial").textContent = (user.nome || "S").charAt(0).toUpperCase();
+
+/* =========================
+   FUNÇÃO PARA EXTRAIR ARRAY
+========================= */
+function extractArray(data) {
+    if (Array.isArray(data)) return data;
+    if (data && data.frequencia && Array.isArray(data.frequencia)) return data.frequencia;
+    if (data && data.data && Array.isArray(data.data)) return data.data;
+    if (data && data.items && Array.isArray(data.items)) return data.items;
+    if (data && data.educadores && Array.isArray(data.educadores)) return data.educadores;
+    return [];
+}
+
+/* =========================
+   TOAST NOTIFICATIONS
+========================= */
+function showToast(msg, type = "info", duration = 3000) {
+    const container = document.getElementById("toastContainer");
+    const toast = document.createElement("div");
+    toast.className = `toast ${type}`;
+    const iconMap = { 
+        success: 'fa-check-circle', 
+        error: 'fa-exclamation-circle', 
+        warning: 'fa-exclamation-triangle',
+        info: 'fa-info-circle' 
+    };
+    toast.innerHTML = `<i class="fas ${iconMap[type] || iconMap.info}"></i><span>${msg}</span>`;
+    container.appendChild(toast);
+    setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateX(100px)';
+        toast.style.transition = 'all 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+    }, duration);
+}
+
+/* =========================
+   TOGGLE SIDEBAR
+========================= */
+function toggleSidebar() {
+    document.getElementById("sidebar").classList.toggle("open");
+    document.querySelector(".sidebar-overlay").classList.toggle("active");
+}
+
+/* =========================
+   LOGOUT
+========================= */
+function logout() {
+    if (confirm("Tem certeza que deseja sair?")) {
+        localStorage.clear();
+        window.location.href = "/pages/auth/login.html";
+    }
+}
+
+/* =========================
+   SET TODAY
+========================= */
+function setToday() {
+    const today = new Date().toISOString().split("T")[0];
+    document.getElementById("dataInput").value = today;
+    loadFrequencia();
+}
+
+/* =========================
+   ATUALIZAR RESUMO
+========================= */
+function atualizarResumo(educadores) {
+    let presentes = 0;
+    let ausentes = 0;
+    let atrasos = 0;
+    
+    educadores.forEach(e => {
+        if (e.status === 'presente') presentes++;
+        else if (e.status === 'ausente') ausentes++;
+        else if (e.status === 'atraso') atrasos++;
+    });
+    
+    document.getElementById('totalPresentes').textContent = presentes;
+    document.getElementById('totalAusentes').textContent = ausentes;
+    document.getElementById('totalAtrasos').textContent = atrasos;
+    document.getElementById('totalEducadoresDia').textContent = educadores.length;
+}
+
+/* =========================
+   CARREGAR FREQUÊNCIA (USANDO ROTA EXISTENTE)
+========================= */
+async function loadFrequencia() {
+    const container = document.getElementById("tableContainer");
+    const data = document.getElementById("dataInput").value;
+    const funcao = document.getElementById("filtroFuncao").value;
+    
+    if (!data) {
+        showToast("❌ Selecione uma data", "error");
+        return;
+    }
+    
+    // 🔥 USANDO A ROTA EXISTENTE: /api/secretario/frequencia
+    let url = `${API_URL}/api/secretario/frequencia?data=${data}`;
+    if (funcao) url += `&funcao=${funcao}`;
+    
+    console.log('🔄 Carregando frequência para:', url);
+    
+    try {
+        const res = await fetch(url, {
+            headers: { 
+                "Authorization": "Bearer " + token,
+                "Accept": "application/json"
+            }
+        });
+
+        if (res.status === 401) {
+            showToast("Sessão expirada. Faça login novamente.", "error");
+            localStorage.clear();
+            setTimeout(() => window.location.href = "/pages/auth/login.html", 1500);
+            return;
+        }
+
+        if (res.status === 403) {
+            showToast("❌ Acesso negado. Você não tem permissão.", "error");
+            container.innerHTML = `
+                <div class="empty-state">
+                    <i class="fas fa-exclamation-triangle" style="color:#ef4444;"></i>
+                    <h4 style="color:#ef4444;">Acesso Negado</h4>
+                    <p style="color:#64748b;">Você não tem permissão para ver esta página.</p>
+                    <button class="btn btn-primary" onclick="logout()" style="margin-top:15px;">
+                        <i class="fas fa-sign-out-alt"></i> Sair
+                    </button>
+                </div>
+            `;
+            return;
+        }
+
+        if (!res.ok) {
+            throw new Error(`Erro ${res.status}: ${res.statusText}`);
+        }
+
+        const dataList = await res.json();
+        console.log('📊 Dados recebidos:', dataList);
+        
+        const educadores = extractArray(dataList);
+        console.log('📊 Educadores carregados:', educadores.length);
+        
+        // Atualizar resumo
+        atualizarResumo(educadores);
+        
+        if (educadores.length === 0) {
+            container.innerHTML = `
+                <div class="empty-state">
+                    <i class="fas fa-user-slash"></i>
+                    <h4>Nenhum educador encontrado</h4>
+                    <p>Não há educadores cadastrados para esta data.</p>
+                </div>
+            `;
+            return;
+        }
+
+        let html = `
+            <div style="overflow-x:auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Educador</th>
+                            <th>Função</th>
+                            <th>Status</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+        `;
+
+        educadores.forEach((e, i) => {
+            const id = e.id || e._id || '';
+            const nome = (e.nome || 'Educador').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+            const funcao = (e.funcao || 'Educador').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+            const status = e.status || '';
+            const statusLabel = status ? status.charAt(0).toUpperCase() + status.slice(1) : 'Não marcado';
+            const statusBadge = status ? `<span class="status-badge ${status}">${statusLabel}</span>` : `<span style="color:#94a3b8;">Não marcado</span>`;
+            
+            html += `<tr>
+                <td>${i+1}</td>
+                <td><strong>${e.nome || 'Educador'}</strong></td>
+                <td><span class="badge" style="background:${e.funcao === 'Coordenador' ? '#8b5cf6' : e.funcao === 'Auxiliar' ? '#f59e0b' : '#10b981'}; color:white; padding:4px 12px; border-radius:20px;">${e.funcao || 'Educador'}</span></td>
+                <td>${statusBadge}</td>
+                <td>
+                    <div class="btn-actions">
+                        <button class="btn-status presente" onclick="marcar('${id}','presente')" title="Marcar como Presente"><i class="fas fa-check"></i></button>
+                        <button class="btn-status ausente" onclick="marcar('${id}','ausente')" title="Marcar como Ausente"><i class="fas fa-times"></i></button>
+                        <button class="btn-status atraso" onclick="marcar('${id}','atraso')" title="Marcar como Atraso"><i class="fas fa-clock"></i></button>
+                    </div>
+                </td>
+            </tr>`;
+        });
+
+        html += `</tbody></table></div>`;
+        container.innerHTML = html;
+
+    } catch (error) {
+        console.error('❌ Erro ao carregar frequência:', error);
+        container.innerHTML = `
+            <div class="empty-state">
+                <i class="fas fa-exclamation-triangle" style="color:#ef4444;"></i>
+                <h4 style="color:#ef4444;">Erro ao carregar</h4>
+                <p style="color:#64748b;">${error.message || 'Tente novamente mais tarde'}</p>
+                <button class="btn btn-primary" onclick="loadFrequencia()" style="margin-top:15px;">
+                    <i class="fas fa-redo"></i> Tentar novamente
+                </button>
+            </div>
+        `;
+    }
+}
+
+/* =========================
+   MARCAR FREQUÊNCIA (USANDO ROTA EXISTENTE)
+========================= */
+async function marcar(educador_id, status) {
+    if (!educador_id) {
+        showToast("❌ ID do educador não encontrado", "error");
+        return;
+    }
+
+    const data = document.getElementById("dataInput").value;
+    if (!data) {
+        showToast("❌ Selecione uma data", "error");
+        return;
+    }
+
+    console.log(`🔄 Marcando educador ${educador_id} como ${status} em ${data}`);
+
+    try {
+        // 🔥 USANDO A ROTA EXISTENTE: /api/secretario/frequencia/marcar
+        const res = await fetch(`${API_URL}/api/secretario/frequencia/marcar`, {
+            method: "POST",
+            headers: { 
+                "Content-Type": "application/json", 
+                "Authorization": "Bearer " + token,
+                "Accept": "application/json"
+            },
+            body: JSON.stringify({ aluno_id: educador_id, status, data })
+        });
+
+        if (res.status === 401) {
+            showToast("Sessão expirada. Faça login novamente.", "error");
+            localStorage.clear();
+            setTimeout(() => window.location.href = "/pages/auth/login.html", 1500);
+            return;
+        }
+
+        if (res.status === 403) {
+            showToast("❌ Acesso negado para marcar frequência.", "error");
+            return;
+        }
+
+        if (!res.ok) {
+            const errorData = await res.json().catch(() => ({}));
+            throw new Error(errorData.message || "Erro ao marcar frequência");
+        }
+
+        const statusLabels = {
+            presente: '✅ Presente',
+            ausente: '❌ Ausente',
+            atraso: '⏳ Atraso'
+        };
+        showToast(`Frequência marcada como "${statusLabels[status] || status}"`, "success");
+        loadFrequencia();
+
+    } catch (error) {
+        console.error('❌ Erro ao marcar:', error);
+        showToast(`❌ ${error.message || "Erro ao marcar frequência"}`, "error");
+    }
+}
+
+/* =========================
+   MARCAR TODOS OS EDUCADORES
+========================= */
+async function marcarTodos(status) {
+    const data = document.getElementById("dataInput").value;
+    if (!data) {
+        showToast("❌ Selecione uma data", "error");
+        return;
+    }
+
+    if (!confirm(`⚠️ Tem certeza que deseja marcar TODOS os educadores como "${status}" para o dia ${data}?`)) {
+        return;
+    }
+
+    try {
+        const res = await fetch(`${API_URL}/api/secretario/frequencia/marcar-todos`, {
+            method: "POST",
+            headers: { 
+                "Content-Type": "application/json", 
+                "Authorization": "Bearer " + token,
+                "Accept": "application/json"
+            },
+            body: JSON.stringify({ status, data })
+        });
+
+        if (res.status === 401) {
+            showToast("Sessão expirada. Faça login novamente.", "error");
+            localStorage.clear();
+            setTimeout(() => window.location.href = "/pages/auth/login.html", 1500);
+            return;
+        }
+
+        if (res.status === 403) {
+            showToast("❌ Acesso negado.", "error");
+            return;
+        }
+
+        if (!res.ok) {
+            const errorData = await res.json().catch(() => ({}));
+            throw new Error(errorData.message || "Erro ao marcar todos");
+        }
+
+        const statusLabels = {
+            presente: '✅ Presentes',
+            ausente: '❌ Ausentes',
+            atraso: '⏳ Atrasos'
+        };
+        showToast(`Todos os educadores marcados como "${statusLabels[status] || status}"`, "success");
+        loadFrequencia();
+
+    } catch (error) {
+        console.error('❌ Erro ao marcar todos:', error);
+        showToast(`❌ ${error.message || "Erro ao marcar todos"}`, "error");
+    }
+}
+
+/* =========================
+   INICIALIZAR
+========================= */
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('🚀 Página de Frequência de Educadores iniciada');
+    setToday();
+
+    document.addEventListener('click', function(e) {
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.querySelector('.sidebar-overlay');
+        const toggle = document.querySelector('.menu-toggle');
+        
+        if (window.innerWidth <= 768) {
+            if (sidebar && !sidebar.contains(e.target) && toggle && !toggle.contains(e.target)) {
+                sidebar.classList.remove('open');
+                if (overlay) overlay.classList.remove('active');
+            }
+        }
+    });
+});
+
+console.log('✅ Página de Frequência de Educadores carregada!');
+</script>
+</body>
+</html>

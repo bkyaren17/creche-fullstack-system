@@ -1,0 +1,70 @@
+<?php
+session_start();
+
+$mensagem = "";
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+    $token = $_POST['token'];
+    $senha = $_POST['senha'];
+
+    $url = "http://localhost:5000/api/auth/reset-password";
+
+    $data = [
+        "token" => $token,
+        "senha" => $senha
+    ];
+
+    $options = [
+        "http" => [
+            "header"  => "Content-Type: application/json",
+            "method"  => "POST",
+            "content" => json_encode($data),
+        ]
+    ];
+
+    $context = stream_context_create($options);
+    $result = @file_get_contents($url, false, $context);
+
+    if ($result === FALSE) {
+        $mensagem = "Erro ao redefinir senha.";
+    } else {
+        $response = json_decode($result, true);
+        $mensagem = $response['message'] ?? "Senha atualizada com sucesso!";
+    }
+}
+?>
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Reset Password</title>
+</head>
+
+<body style="font-family: Arial; text-align:center; padding:50px;">
+
+<h2>Nova Senha</h2>
+
+<?php if (!empty($mensagem)): ?>
+    <p style="color: green;">
+        <?= htmlspecialchars($mensagem) ?>
+    </p>
+<?php endif; ?>
+
+<form method="POST">
+
+    <input type="hidden" name="token" value="<?= $_GET['token'] ?? '' ?>">
+
+    <input type="password" name="senha" placeholder="Nova senha" required
+           style="padding:10px; width:250px;">
+
+    <br><br>
+
+    <button type="submit" style="padding:10px 20px;">
+        Atualizar senha
+    </button>
+
+</form>
+
+</body>
+</html>

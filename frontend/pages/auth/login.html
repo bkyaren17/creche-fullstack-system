@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login - Creche System</title>
+
+<!-- Bootstrap 5 -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<!-- Font Awesome para ícones -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+    :root {
+        --primary-color: #4e73df;
+        --primary-dark: #2e59d9;
+        --gradient-start: #4e73df;
+        --gradient-end: #224abe;
+    }
+
+    body {
+        background: linear-gradient(135deg, var(--gradient-start) 0%, var(--gradient-end) 100%);
+        min-height: 100vh;
+        margin: 0;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .login-wrapper {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+    }
+
+    .brand-header {
+        position: absolute;
+        top: 30px;
+        left: 0;
+        right: 0;
+        text-align: center;
+        color: white;
+        z-index: 1;
+    }
+
+    .brand-header h1 {
+        font-size: 2.5rem;
+        font-weight: 700;
+        letter-spacing: 2px;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        margin-bottom: 5px;
+    }
+
+    .brand-header p {
+        font-size: 1rem;
+        opacity: 0.9;
+        margin: 0;
+        letter-spacing: 1px;
+    }
+
+    .login-card {
+        background: white;
+        border-radius: 20px;
+        padding: 40px;
+        width: 100%;
+        max-width: 420px;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        position: relative;
+        z-index: 2;
+        animation: slideUp 0.6s ease-out;
+    }
+
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .login-card .icon-container {
+        text-align: center;
+        margin-bottom: 25px;
+    }
+
+    .login-card .icon-container i {
+        font-size: 3rem;
+        color: var(--primary-color);
+        background: rgba(78, 115, 223, 0.1);
+        padding: 20px;
+        border-radius: 50%;
+    }
+
+    .login-card h3 {
+        color: #2d3748;
+        font-weight: 700;
+        text-align: center;
+        margin-bottom: 8px;
+    }
+
+    .login-card .subtitle {
+        text-align: center;
+        color: #718096;
+        font-size: 0.9rem;
+        margin-bottom: 25px;
+    }
+
+    .form-floating {
+        margin-bottom: 15px;
+    }
+
+    .form-floating input {
+        border-radius: 12px;
+        border: 2px solid #e2e8f0;
+        transition: all 0.3s ease;
+        height: 58px;
+        font-size: 0.95rem;
+    }
+
+    .form-floating input:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(78, 115, 223, 0.15);
+    }
+
+    .form-floating label {
+        color: #718096;
+        font-weight: 500;
+    }
+
+    .password-toggle {
+        position: absolute;
+        right: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        cursor: pointer;
+        color: #718096;
+        z-index: 3;
+        background: white;
+        padding: 5px;
+        border-radius: 50%;
+        transition: all 0.3s ease;
+    }
+
+    .password-toggle:hover {
+        color: var(--primary-color);
+    }
+
+    .btn-login {
+        background: linear-gradient(135deg, var(--gradient-start) 0%, var(--gradient-end) 100%);
+        border: none;
+        padding: 14px;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 1rem;
+        color: white;
+        transition: all 0.3s ease;
+        margin-top: 10px;
+        letter-spacing: 0.5px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .btn-login:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(78, 115, 223, 0.3);
+        color: white;
+    }
+
+    .btn-login:active {
+        transform: translateY(0);
+    }
+
+    .btn-login i {
+        margin-right: 8px;
+    }
+
+    .btn-login:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+        transform: none !important;
+    }
+
+    .btn-create-account {
+        border-radius: 12px;
+        padding: 12px;
+        font-weight: 600;
+        border: 2px solid #e2e8f0;
+        color: #2d3748;
+        transition: all 0.3s ease;
+        margin-top: 10px;
+        background: transparent;
+    }
+
+    .btn-create-account:hover {
+        background: #f7fafc;
+        border-color: var(--primary-color);
+        color: var(--primary-color);
+    }
+
+    .btn-create-account i {
+        margin-right: 8px;
+    }
+
+    .divider {
+        display: flex;
+        align-items: center;
+        text-align: center;
+        margin: 20px 0;
+    }
+
+    .divider::before,
+    .divider::after {
+        content: '';
+        flex: 1;
+        border-bottom: 2px solid #e2e8f0;
+    }
+
+    .divider span {
+        padding: 0 15px;
+        color: #718096;
+        font-size: 0.85rem;
+        font-weight: 500;
+    }
+
+    #msg {
+        margin-top: 15px;
+        font-weight: 500;
+        min-height: 30px;
+        padding: 8px;
+        border-radius: 8px;
+        text-align: center;
+    }
+
+    #msg.success {
+        background: #f0fff4;
+        color: #38a169;
+    }
+
+    #msg.error {
+        background: #fff5f5;
+        color: #e53e3e;
+    }
+
+    #msg.loading {
+        background: #ebf8ff;
+        color: #3182ce;
+    }
+
+    .spinner-border-sm {
+        width: 1.2rem;
+        height: 1.2rem;
+        margin-right: 8px;
+    }
+
+    @media (max-width: 576px) {
+        .login-card {
+            padding: 25px;
+            margin: 10px;
+        }
+
+        .brand-header h1 {
+            font-size: 2rem;
+        }
+
+        .form-floating input {
+            height: 50px;
+            font-size: 0.9rem;
+        }
+    }
+
+    /* Animações de entrada */
+    .fade-in {
+        animation: fadeIn 0.8s ease-in;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+        }
+        to {
+            opacity: 1;
+        }
+    }
+</style>
+</head>
+<body>
+
+<div class="brand-header">
+    <h1><i class="fas fa-child me-2"></i>Creche System</h1>
+    <p>Sistema de Gestão de Creches</p>
+</div>
+
+<div class="login-wrapper">
+    <div class="login-card fade-in">
+        
+        <div class="icon-container">
+            <i class="fas fa-user-circle"></i>
+        </div>
+
+        <h3>Bem-vindo</h3>
+        <p class="subtitle">Faça login para acessar o sistema</p>
+
+        <form id="loginForm">
+            <div class="form-floating">
+                <input type="email" class="form-control" id="email" placeholder="seu@email.com" required>
+                <label for="email"><i class="fas fa-envelope me-2"></i>Email</label>
+            </div>
+
+            <div class="form-floating position-relative">
+                <input type="password" class="form-control" id="senha" placeholder="Sua senha" required>
+                <label for="senha"><i class="fas fa-lock me-2"></i>Senha</label>
+                <span class="password-toggle" id="togglePassword">
+                    <i class="fas fa-eye"></i>
+                </span>
+            </div>
+
+            <button class="btn btn-login w-100" type="submit" id="loginBtn">
+                <i class="fas fa-sign-in-alt"></i>
+                <span id="btnText">Entrar</span>
+            </button>
+        </form>
+
+        <div id="msg"></div>
+
+        <div class="divider">
+            <span>ou</span>
+        </div>
+
+        <a href="register.html" class="btn btn-create-account w-100">
+            <i class="fas fa-user-plus"></i>
+            Criar Conta
+        </a>
+    </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+const API_URL = "http://127.0.0.1:5000";
+
+document.addEventListener('DOMContentLoaded', function() {
+    const emailInput = document.getElementById('email');
+    const senhaInput = document.getElementById('senha');
+    const loginForm = document.getElementById('loginForm');
+    const loginBtn = document.getElementById('loginBtn');
+    const btnText = document.getElementById('btnText');
+    const msgDiv = document.getElementById('msg');
+    const togglePassword = document.getElementById('togglePassword');
+
+    // Toggle password visibility
+    togglePassword.addEventListener('click', function() {
+        const icon = this.querySelector('i');
+        if (senhaInput.type === 'password') {
+            senhaInput.type = 'text';
+            icon.classList.remove('fa-eye');
+            icon.classList.add('fa-eye-slash');
+        } else {
+            senhaInput.type = 'password';
+            icon.classList.remove('fa-eye-slash');
+            icon.classList.add('fa-eye');
+        }
+    });
+
+    // Auto-focus no primeiro campo
+    emailInput.focus();
+
+    // Validação em tempo real
+    function validateEmail(email) {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    }
+
+    emailInput.addEventListener('blur', function() {
+        if (this.value && !validateEmail(this.value)) {
+            this.style.borderColor = '#e53e3e';
+            showMessage('Por favor, insira um email válido', 'error');
+        } else {
+            this.style.borderColor = '#e2e8f0';
+            clearMessage();
+        }
+    });
+
+    function showMessage(text, type = 'info') {
+        msgDiv.className = type;
+        msgDiv.innerHTML = text;
+    }
+
+    function clearMessage() {
+        msgDiv.className = '';
+        msgDiv.innerHTML = '';
+    }
+
+    loginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const email = emailInput.value.trim();
+        const senha = senhaInput.value.trim();
+
+        // Validação básica
+        if (!email || !senha) {
+            showMessage('Por favor, preencha todos os campos', 'error');
+            return;
+        }
+
+        if (!validateEmail(email)) {
+            showMessage('Por favor, insira um email válido', 'error');
+            return;
+        }
+
+        // Desabilitar botão e mostrar loading
+        loginBtn.disabled = true;
+        btnText.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> A entrar...';
+        showMessage('A autenticar...', 'loading');
+
+        try {
+            const res = await fetch(`${API_URL}/api/auth/login`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+                body: JSON.stringify({ email, senha })
+            });
+
+            const result = await res.json();
+
+            if (!res.ok) {
+                throw new Error(result.message || "Erro no login");
+            }
+
+            // Salvar dados
+            localStorage.setItem("token", result.token);
+            localStorage.setItem("user", JSON.stringify(result.user));
+
+            // 🔥 CÓDIGO CORRIGIDO - Normalizar o tipo do usuário
+            const role = result?.user?.tipo?.toLowerCase().trim() || "";
+
+            // 🔥 LOG PARA DEBUG (ver no console do navegador)
+            console.log('📌 Tipo do usuário (normalizado):', role);
+            console.log('📌 Dados completos do usuário:', result.user);
+
+            showMessage('✅ Login efetuado com sucesso! Redirecionando...', 'success');
+
+            // 🔥 MAPEAMENTO COMPLETO DE TIPOS DE USUÁRIO
+            const redirectMap = {
+                "admin": "/pages/admin/dashboard.html",
+                "administrador": "/pages/admin/dashboard.html",
+                "secretario": "/pages/secretario/dashboard.html",
+                "secretaria": "/pages/secretario/dashboard.html",
+                "educador": "/pages/educador/dashboard.html",
+                "professor": "/pages/educador/dashboard.html",
+                "funcionario": "/pages/educador/dashboard.html",
+                "responsavel": "/pages/responsavel/dashboard.html",
+                "pai": "/pages/responsavel/dashboard.html",
+                "mae": "/pages/responsavel/dashboard.html"
+            };
+
+            const redirectUrl = redirectMap[role];
+
+            if (redirectUrl) {
+                // Redirecionar após 1 segundo para mostrar a mensagem de sucesso
+                setTimeout(() => {
+                    window.location.href = redirectUrl;
+                }, 1000);
+            } else {
+                // Se o tipo não for encontrado, mostrar erro detalhado
+                showMessage(`❌ Tipo de utilizador inválido: "${role}". Contacte o administrador.`, 'error');
+                loginBtn.disabled = false;
+                btnText.innerHTML = '<i class="fas fa-sign-in-alt"></i> Entrar';
+            }
+
+        } catch (error) {
+            console.error('Erro no login:', error);
+            showMessage(`❌ ${error.message || 'Erro de conexão com a API'}`, 'error');
+            loginBtn.disabled = false;
+            btnText.innerHTML = '<i class="fas fa-sign-in-alt"></i> Entrar';
+        }
+    });
+
+    // Limpar mensagem ao digitar
+    emailInput.addEventListener('input', clearMessage);
+    senhaInput.addEventListener('input', clearMessage);
+});
+</script>
+
+</body>
+</html>

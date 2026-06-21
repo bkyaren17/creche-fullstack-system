@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Relatório de Pagamentos</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial;
+    background:#f4f6fb;
+}
+
+/* SIDEBAR */
+.sidebar{
+    position:fixed;
+    top:0;
+    left:0;
+    width:240px;
+    height:100vh;
+    background:#1e3a8a;
+    color:white;
+    padding:20px;
+}
+
+.sidebar a{
+    display:block;
+    color:white;
+    text-decoration:none;
+    padding:10px;
+    margin-bottom:8px;
+    border-radius:6px;
+}
+
+.sidebar a:hover{ background:#0f2560; }
+
+/* MAIN */
+.main{
+    margin-left:240px;
+    padding:25px;
+}
+
+h2{
+    color:#1e3a8a;
+    margin-bottom:15px;
+}
+
+/* TABLE */
+table{
+    width:100%;
+    border-collapse:collapse;
+    background:white;
+}
+
+th,td{
+    padding:14px;
+    border-bottom:1px solid #eee;
+    text-align:left;
+}
+
+th{
+    background:#1e3a8a;
+    color:white;
+}
+
+/* STATUS */
+.status{
+    font-weight:bold;
+}
+
+.pago{ color:green; }
+.pendente{ color:orange; }
+.atrasado{ color:red; }
+.parcial{ color:blue; }
+.cancelado{ color:gray; }
+
+/* TOPBAR */
+.topbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:15px;
+}
+
+input{
+    padding:10px;
+    border-radius:8px;
+    border:1px solid #ddd;
+    width:250px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <h3>Admin</h3>
+    <a href="dashboard.html">🏠 Dashboard</a>
+    <a href="pagamentos.html">💰 Pagamentos</a>
+    <a href="#" onclick="logout()">🚪 Sair</a>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+<div class="topbar">
+    <h2>💰 Relatório de Pagamentos</h2>
+    <input id="search" placeholder="Buscar aluno...">
+</div>
+
+<table>
+<thead>
+<tr>
+    <th>Aluno</th>
+    <th>Mês</th>
+    <th>Valor</th>
+    <th>Status</th>
+</tr>
+</thead>
+
+<tbody id="tbody"></tbody>
+</table>
+
+</div>
+
+<script>
+const token = localStorage.getItem("token");
+let pagamentos = [];
+
+if(!token){
+    window.location.href = "login.html";
+}
+
+/* CARREGAR PAGAMENTOS */
+async function loadPagamentos(){
+
+    const res = await fetch("http://127.0.0.1:5000/api/pagamentos", {
+        headers:{
+            "Authorization":"Bearer " + token
+        }
+    });
+
+    pagamentos = await res.json();
+    render(pagamentos);
+}
+
+/* RENDER */
+function render(data){
+    const tbody = document.getElementById("tbody");
+    tbody.innerHTML = "";
+
+    data.forEach(p => {
+
+        tbody.innerHTML += `
+        <tr>
+            <td>${p.aluno}</td>
+            <td>${p.mes}</td>
+            <td>${Number(p.valor).toLocaleString()} Kz</td>
+            <td class="status ${p.status}">
+                ${p.status.toUpperCase()}
+            </td>
+        </tr>`;
+    });
+}
+
+/* SEARCH */
+document.getElementById("search").addEventListener("input", (e)=>{
+    const value = e.target.value.toLowerCase();
+
+    const filtered = pagamentos.filter(p =>
+        p.aluno.toLowerCase().includes(value)
+    );
+
+    render(filtered);
+});
+
+/* LOGOUT */
+function logout(){
+    localStorage.clear();
+    window.location.href = "login.html";
+}
+
+loadPagamentos();
+</script>
+
+</body>
+</html>

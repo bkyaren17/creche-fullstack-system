@@ -1,0 +1,18 @@
+<button class="btn btn-danger" onclick="logout()">
+    Sair
+</button>
+
+<script>
+function logout() {
+
+    // Limpa tudo do utilizador
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+
+    // Opcional: limpa qualquer outro dado guardado
+    sessionStorage.clear();
+
+    // Volta para login
+    window.location.replace("/pages/auth/login.html");
+}
+</script>

@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Frequência - Creche System</title>
+
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: #f4f6fb;
+        display: flex;
+    }
+
+    /* ===== SIDEBAR ===== */
+    .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 260px;
+        height: 100%;
+        background: #0f172a;
+        color: #fff;
+        padding: 25px 20px;
+        overflow-y: auto;
+        z-index: 1000;
+        transition: transform 0.3s ease;
+    }
+
+    .sidebar h3 {
+        font-size: 1.3rem;
+        margin-bottom: 25px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid #1e293b;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .sidebar h3 i {
+        font-size: 1.8rem;
+        color: #4e73df;
+    }
+
+    .sidebar a {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: #cbd5e1;
+        text-decoration: none;
+        padding: 12px 15px;
+        border-radius: 10px;
+        margin-bottom: 5px;
+        transition: all 0.3s ease;
+        font-size: 0.95rem;
+    }
+
+    .sidebar a i {
+        width: 20px;
+        font-size: 1.1rem;
+    }
+
+    .sidebar a:hover {
+        background: #1e293b;
+        color: #fff;
+        transform: translateX(5px);
+    }
+
+    .sidebar a.active {
+        background: #1e293b;
+        color: #fff;
+        border-left: 3px solid #4e73df;
+    }
+
+    .sidebar hr {
+        border: none;
+        border-top: 1px solid #1e293b;
+        margin: 15px 0;
+    }
+
+    .sidebar .logout-btn {
+        color: #ef4444;
+        margin-top: 10px;
+    }
+
+    .sidebar .logout-btn:hover {
+        background: #450a0a;
+        color: #fca5a5;
+    }
+
+    /* ===== MAIN ===== */
+    .main {
+        margin-left: 260px;
+        padding: 30px;
+        flex: 1;
+        min-height: 100vh;
+    }
+
+    .main-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .main-header h2 {
+        margin: 0;
+        color: #0f172a;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .main-header h2 i {
+        color: #4e73df;
+    }
+
+    .main-header .user-info {
+        color: #64748b;
+        font-size: 0.9rem;
+    }
+
+    .main-header .user-info i {
+        margin-right: 5px;
+    }
+
+    /* ===== FILTRO ===== */
+    .filter-bar {
+        display: flex;
+        gap: 15px;
+        align-items: center;
+        margin-bottom: 25px;
+        flex-wrap: wrap;
+        background: #fff;
+        padding: 20px;
+        border-radius: 15px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+
+    .filter-bar label {
+        font-weight: 600;
+        color: #334155;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .filter-bar input[type="date"] {
+        padding: 10px 15px;
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+        background: #f8fafc;
+    }
+
+    .filter-bar input[type="date"]:focus {
+        border-color: #4e73df;
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(78, 115, 223, 0.15);
+    }
+
+    .btn-filter {
+        padding: 10px 25px;
+        background: #4e73df;
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-filter:hover {
+        background: #2e59d9;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(78, 115, 223, 0.3);
+    }
+
+    .btn-filter i {
+        font-size: 0.9rem;
+    }
+
+    .btn-today {
+        padding: 10px 20px;
+        background: #64748b;
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-today:hover {
+        background: #475569;
+        transform: translateY(-2px);
+    }
+
+    /* ===== TABLE ===== */
+    .card {
+        background: #fff;
+        padding: 20px;
+        border-radius: 15px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        overflow-x: auto;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.95rem;
+    }
+
+    table thead {
+        background: #f8fafc;
+    }
+
+    table th {
+        text-align: left;
+        padding: 12px 15px;
+        font-weight: 600;
+        color: #475569;
+        border-bottom: 2px solid #e2e8f0;
+        white-space: nowrap;
+    }
+
+    table td {
+        padding: 12px 15px;
+        border-bottom: 1px solid #f1f5f9;
+        vertical-align: middle;
+    }
+
+    table tbody tr:hover {
+        background: #f8fafc;
+    }
+
+    table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    /* ===== STATUS BADGE ===== */
+    .status-badge {
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        display: inline-block;
+    }
+
+    .status-badge.presente {
+        background: #d1fae5;
+        color: #065f46;
+    }
+
+    .status-badge.ausente {
+        background: #fecaca;
+        color: #991b1b;
+    }
+
+    .status-badge.atraso {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    /* ===== BOTÕES AÇÕES ===== */
+    .btn-actions {
+        display: flex;
+        gap: 5px;
+        flex-wrap: wrap;
+    }
+
+    .btn-status {
+        padding: 6px 14px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 0.8rem;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        color: white;
+    }
+
+    .btn-status:hover {
+        transform: scale(1.05);
+        box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+    }
+
+    .btn-status:active {
+        transform: scale(0.95);
+    }
+
+    .btn-status.presente {
+        background: #10b981;
+    }
+
+    .btn-status.presente:hover {
+        background: #059669;
+    }
+
+    .btn-status.ausente {
+        background: #ef4444;
+    }
+
+    .btn-status.ausente:hover {
+        background: #dc2626;
+    }
+
+    .btn-status.atraso {
+        background: #f59e0b;
+    }
+
+    .btn-status.atraso:hover {
+        background: #d97706;
+    }
+
+    .btn-status:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none !important;
+    }
+
+    /* ===== EMPTY STATE ===== */
+    .empty-state {
+        text-align: center;
+        padding: 40px 20px;
+        color: #94a3b8;
+    }
+
+    .empty-state i {
+        font-size: 3rem;
+        margin-bottom: 15px;
+        display: block;
+        color: #cbd5e1;
+    }
+
+    .empty-state h4 {
+        color: #475569;
+        margin-bottom: 10px;
+    }
+
+    /* ===== TOAST ===== */
+    .toast-container {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .toast {
+        padding: 15px 25px;
+        border-radius: 12px;
+        color: white;
+        font-weight: 500;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        animation: slideInRight 0.5s ease;
+        min-width: 250px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .toast.success {
+        background: #10b981;
+    }
+
+    .toast.error {
+        background: #ef4444;
+    }
+
+    .toast.info {
+        background: #4e73df;
+    }
+
+    .toast i {
+        font-size: 1.2rem;
+    }
+
+    @keyframes slideInRight {
+        from {
+            opacity: 0;
+            transform: translateX(100px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    /* ===== MOBILE ===== */
+    .menu-toggle {
+        display: none;
+        position: fixed;
+        top: 20px;
+        left: 20px;
+        z-index: 1001;
+        background: #0f172a;
+        color: white;
+        border: none;
+        padding: 12px 15px;
+        border-radius: 10px;
+        font-size: 1.2rem;
+        cursor: pointer;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+    }
+
+    .menu-toggle:hover {
+        background: #1e293b;
+    }
+
+    .overlay-mobile {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0,0,0,0.5);
+        z-index: 999;
+    }
+
+    .overlay-mobile.active {
+        display: block;
+    }
+
+    @media (max-width: 768px) {
+        .sidebar {
+            transform: translateX(-100%);
+            width: 280px;
+        }
+
+        .sidebar.open {
+            transform: translateX(0);
+        }
+
+        .main {
+            margin-left: 0;
+            padding: 20px;
+        }
+
+        .main-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .filter-bar {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .menu-toggle {
+            display: flex !important;
+        }
+
+        .btn-actions {
+            flex-direction: column;
+        }
+    }
+</style>
+</head>
+<body>
+
+<!-- Menu Toggle (Mobile) -->
+<button class="menu-toggle" onclick="toggleSidebar()">
+    <i class="fas fa-bars"></i>
+</button>
+
+<!-- Overlay Mobile -->
+<div class="overlay-mobile" onclick="toggleSidebar()"></div>
+
+<!-- SIDEBAR -->
+<div class="sidebar" id="sidebar">
+    <h3>
+        <i class="fas fa-user-shield"></i>
+        Admin
+    </h3>
+
+    <a href="/pages/admin/dashboard.html">
+        <i class="fas fa-chart-line"></i> Dashboard
+    </a>
+    <a href="/pages/alunos/index.html">
+        <i class="fas fa-child"></i> Alunos
+    </a>
+    <a href="/pages/frequencia/index.html" class="active">
+        <i class="fas fa-clipboard-list"></i> Frequência
+    </a>
+    <a href="/pages/financeiro/index.html">
+        <i class="fas fa-coins"></i> Finanças
+    </a>
+
+    <hr>
+
+    <a href="#" class="logout-btn" onclick="logout()">
+        <i class="fas fa-sign-out-alt"></i> Sair
+    </a>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+    <div class="main-header">
+        <h2>
+            <i class="fas fa-clipboard-list"></i>
+            Controle de Frequência
+        </h2>
+        <div class="user-info">
+            <i class="fas fa-user-circle"></i>
+            <span id="userName">Carregando...</span>
+        </div>
+    </div>
+
+    <!-- FILTRO -->
+    <div class="filter-bar">
+        <label>
+            <i class="fas fa-calendar-alt"></i>
+            Data:
+        </label>
+        <input type="date" id="dataInput" />
+        <button class="btn-filter" onclick="loadAlunos()">
+            <i class="fas fa-search"></i> Filtrar
+        </button>
+        <button class="btn-today" onclick="setToday()">
+            <i class="fas fa-calendar-day"></i> Hoje
+        </button>
+    </div>
+
+    <!-- TABELA -->
+    <div class="card">
+        <div id="tableContainer">
+            <div class="empty-state">
+                <i class="fas fa-spinner fa-spin"></i>
+                <p>Carregando alunos...</p>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+/* =========================
+   CONFIGURAÇÕES
+========================= */
+const API_URL = "http://127.0.0.1:5000";
+
+/* =========================
+   AUTH - VERIFICAÇÃO
+========================= */
+const token = localStorage.getItem("token");
+const user = JSON.parse(localStorage.getItem("user") || "{}");
+
+if (!token || !user || (!user.id && !user._id) || user.tipo !== "admin") {
+    showToast("Sessão expirada. Faça login novamente.", "error");
+    setTimeout(() => {
+        window.location.href = "/pages/auth/login.html";
+    }, 1500);
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    const userNameEl = document.getElementById('userName');
+    userNameEl.textContent = user.nome || 'Administrador';
+    setToday();
+});
+
+/* =========================
+   FUNÇÃO PARA TOAST
+========================= */
+function showToast(message, type = 'info') {
+    const container = document.getElementById('toastContainer');
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    
+    const iconMap = {
+        success: 'fa-check-circle',
+        error: 'fa-exclamation-circle',
+        info: 'fa-info-circle'
+    };
+    
+    toast.innerHTML = `
+        <i class="fas ${iconMap[type] || iconMap.info}"></i>
+        <span>${message}</span>
+    `;
+    
+    container.appendChild(toast);
+    
+    setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateX(100px)';
+        setTimeout(() => toast.remove(), 500);
+    }, 3000);
+}
+
+/* =========================
+   LOGOUT
+========================= */
+function logout() {
+    if (confirm('Tem certeza que deseja sair?')) {
+        localStorage.clear();
+        window.location.href = "/pages/auth/login.html";
+    }
+}
+
+/* =========================
+   TOGGLE SIDEBAR (MOBILE)
+========================= */
+function toggleSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.querySelector('.overlay-mobile');
+    sidebar.classList.toggle('open');
+    overlay.classList.toggle('active');
+}
+
+/* =========================
+   SET TODAY
+========================= */
+function setToday() {
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('dataInput').value = today;
+    loadAlunos();
+}
+
+/* =========================
+   LOAD ALUNOS
+========================= */
+async function loadAlunos() {
+    const tableContainer = document.getElementById('tableContainer');
+    const data = document.getElementById('dataInput').value;
+
+    if (!data) {
+        showToast('Por favor, selecione uma data', 'error');
+        return;
+    }
+
+    try {
+        const res = await fetch(`${API_URL}/api/frequencia?data=${data}`, {
+            headers: {
+                "Authorization": "Bearer " + token,
+                "Accept": "application/json"
+            }
+        });
+
+        if (!res.ok) {
+            if (res.status === 401) {
+                showToast('Sessão expirada. Faça login novamente.', 'error');
+                setTimeout(() => {
+                    window.location.href = "/pages/auth/login.html";
+                }, 1500);
+                return;
+            }
+            throw new Error(`Erro ${res.status}: ${res.statusText}`);
+        }
+
+        const alunos = await res.json();
+
+        if (!alunos || alunos.length === 0) {
+            tableContainer.innerHTML = `
+                <div class="empty-state">
+                    <i class="fas fa-user-slash"></i>
+                    <h4>Nenhum aluno encontrado</h4>
+                    <p>Não há alunos cadastrados para esta data.</p>
+                </div>
+            `;
+            return;
+        }
+
+        let html = `
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Aluno</th>
+                        <th>Turma</th>
+                        <th>Status</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+        `;
+
+        alunos.forEach((a, index) => {
+            const statusBadge = a.status ? 
+                `<span class="status-badge ${a.status}">${a.status.charAt(0).toUpperCase() + a.status.slice(1)}</span>` :
+                `<span class="status-badge" style="background:#e2e8f0;color:#64748b;">Não marcado</span>`;
+
+            html += `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td><strong>${a.nome || 'Aluno sem nome'}</strong></td>
+                    <td>${a.turma || 'Sem turma'}</td>
+                    <td>${statusBadge}</td>
+                    <td>
+                        <div class="btn-actions">
+                            <button class="btn-status presente" onclick="marcar('${a.id}','presente')">
+                                <i class="fas fa-check"></i> Presente
+                            </button>
+                            <button class="btn-status ausente" onclick="marcar('${a.id}','ausente')">
+                                <i class="fas fa-times"></i> Ausente
+                            </button>
+                            <button class="btn-status atraso" onclick="marcar('${a.id}','atraso')">
+                                <i class="fas fa-clock"></i> Atraso
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        });
+
+        html += `</tbody></table>`;
+        tableContainer.innerHTML = html;
+
+    } catch (error) {
+        console.error('Erro ao carregar alunos:', error);
+        tableContainer.innerHTML = `
+            <div class="empty-state">
+                <i class="fas fa-exclamation-triangle" style="color: #ef4444;"></i>
+                <h4>Erro ao carregar dados</h4>
+                <p>${error.message || 'Não foi possível carregar os alunos.'}</p>
+                <button onclick="loadAlunos()" style="margin-top: 15px; padding: 10px 25px; border: none; border-radius: 8px; background: #4e73df; color: #fff; cursor: pointer;">
+                    <i class="fas fa-redo"></i> Tentar novamente
+                </button>
+            </div>
+        `;
+        showToast('Erro ao carregar alunos', 'error');
+    }
+}
+
+/* =========================
+   MARCAR FREQUÊNCIA
+========================= */
+async function marcar(aluno_id, status) {
+    if (!aluno_id) {
+        showToast('ID do aluno inválido', 'error');
+        return;
+    }
+
+    const data = document.getElementById('dataInput').value;
+
+    // Desabilitar todos os botões
+    document.querySelectorAll('.btn-status').forEach(btn => btn.disabled = true);
+
+    try {
+        const res = await fetch(`${API_URL}/api/frequencia/marcar`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": "Bearer " + token,
+                "Accept": "application/json"
+            },
+            body: JSON.stringify({ aluno_id, status, data })
+        });
+
+        const result = await res.json();
+
+        if (!res.ok) {
+            if (res.status === 401) {
+                showToast('Sessão expirada. Faça login novamente.', 'error');
+                setTimeout(() => {
+                    window.location.href = "/pages/auth/login.html";
+                }, 1500);
+                return;
+            }
+            throw new Error(result.message || 'Erro ao salvar frequência');
+        }
+
+        showToast(`✅ Frequência marcada como "${status}" com sucesso!`, 'success');
+        await loadAlunos();
+
+    } catch (error) {
+        console.error('Erro ao marcar frequência:', error);
+        showToast(`❌ ${error.message}`, 'error');
+    } finally {
+        document.querySelectorAll('.btn-status').forEach(btn => btn.disabled = false);
+    }
+}
+
+// Atualizar ao pressionar Enter
+document.getElementById('dataInput').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        loadAlunos();
+    }
+});
+</script>
+
+</body>
+</html>

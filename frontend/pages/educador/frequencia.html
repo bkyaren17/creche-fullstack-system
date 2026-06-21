@@ -1,0 +1,1354 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Frequência - Creche System</title>
+
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: #f5f7fb;
+        display: flex;
+        min-height: 100vh;
+    }
+
+    .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 260px;
+        height: 100%;
+        background: #0f172a;
+        color: #fff;
+        padding: 25px 20px;
+        overflow-y: auto;
+        z-index: 1000;
+        transition: transform 0.3s ease;
+    }
+
+    .sidebar .logo {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 30px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid #1e293b;
+    }
+
+    .sidebar .logo i {
+        font-size: 2rem;
+        color: #4e73df;
+    }
+
+    .sidebar .logo h2 {
+        font-size: 1.2rem;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .sidebar .logo span {
+        font-size: 0.7rem;
+        color: #94a3b8;
+        display: block;
+        font-weight: 400;
+    }
+
+    .sidebar a {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: #cbd5e1;
+        text-decoration: none;
+        padding: 12px 15px;
+        border-radius: 10px;
+        margin-bottom: 5px;
+        transition: all 0.3s ease;
+        font-size: 0.95rem;
+    }
+
+    .sidebar a i {
+        width: 20px;
+        font-size: 1rem;
+        text-align: center;
+    }
+
+    .sidebar a:hover {
+        background: #1e293b;
+        color: #fff;
+        transform: translateX(5px);
+    }
+
+    .sidebar a.active {
+        background: #1e293b;
+        color: #fff;
+        border-left: 3px solid #4e73df;
+    }
+
+    .sidebar hr {
+        border: none;
+        border-top: 1px solid #1e293b;
+        margin: 15px 0;
+    }
+
+    .sidebar .logout-btn {
+        color: #ef4444;
+        margin-top: 10px;
+    }
+
+    .sidebar .logout-btn:hover {
+        background: #450a0a;
+        color: #fca5a5;
+    }
+
+    .main {
+        margin-left: 260px;
+        padding: 30px;
+        flex: 1;
+        min-height: 100vh;
+    }
+
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .header .page-title h2 {
+        margin: 0;
+        color: #0f172a;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .header .page-title h2 i {
+        color: #4e73df;
+    }
+
+    .header .page-title p {
+        margin: 0;
+        color: #64748b;
+        font-size: 0.9rem;
+    }
+
+    .header .user-info {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        background: white;
+        padding: 8px 20px 8px 15px;
+        border-radius: 50px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+    }
+
+    .header .user-info .avatar {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: #4e73df;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 1rem;
+    }
+
+    .header .user-info .user-name {
+        font-weight: 600;
+        color: #0f172a;
+        font-size: 0.9rem;
+    }
+
+    .header .user-info .user-role {
+        font-size: 0.7rem;
+        color: #94a3b8;
+    }
+
+    .header .user-info .badge-role {
+        background: #4e73df;
+        color: white;
+        padding: 3px 12px;
+        border-radius: 20px;
+        font-size: 0.65rem;
+        font-weight: 600;
+    }
+
+    .stats-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .stat-item {
+        background: white;
+        padding: 15px 20px;
+        border-radius: 12px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .stat-item .stat-icon {
+        width: 45px;
+        height: 45px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        flex-shrink: 0;
+    }
+
+    .stat-item .stat-icon.green { background: #d1fae5; color: #059669; }
+    .stat-item .stat-icon.red { background: #fecaca; color: #dc2626; }
+    .stat-item .stat-icon.yellow { background: #fef3c7; color: #d97706; }
+    .stat-item .stat-icon.blue { background: #dbeafe; color: #2563eb; }
+
+    .stat-item .stat-info .stat-value {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #0f172a;
+        line-height: 1.2;
+    }
+
+    .stat-item .stat-info .stat-label {
+        font-size: 0.75rem;
+        color: #94a3b8;
+    }
+
+    .filter-bar {
+        display: flex;
+        gap: 15px;
+        align-items: center;
+        margin-bottom: 25px;
+        flex-wrap: wrap;
+        background: #fff;
+        padding: 20px 25px;
+        border-radius: 15px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+    }
+
+    .filter-bar label {
+        font-weight: 600;
+        color: #334155;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.9rem;
+    }
+
+    .filter-bar input[type="date"] {
+        padding: 10px 15px;
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+        background: #f8fafc;
+        min-width: 160px;
+    }
+
+    .filter-bar input[type="date"]:focus {
+        border-color: #4e73df;
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(78, 115, 223, 0.15);
+    }
+
+    .btn {
+        padding: 10px 22px;
+        border: none;
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.9rem;
+    }
+
+    .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    .btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none !important;
+    }
+
+    .btn-primary {
+        background: #4e73df;
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: #2e59d9;
+    }
+
+    .btn-secondary {
+        background: #64748b;
+        color: white;
+    }
+
+    .btn-secondary:hover {
+        background: #475569;
+    }
+
+    .btn-success {
+        background: #10b981;
+        color: white;
+    }
+
+    .btn-success:hover {
+        background: #059669;
+    }
+
+    .btn-danger {
+        background: #ef4444;
+        color: white;
+    }
+
+    .btn-danger:hover {
+        background: #dc2626;
+    }
+
+    .btn-warning {
+        background: #f59e0b;
+        color: white;
+    }
+
+    .btn-warning:hover {
+        background: #d97706;
+    }
+
+    .btn-sm {
+        padding: 6px 14px;
+        font-size: 0.8rem;
+    }
+
+    .card-box {
+        background: #fff;
+        padding: 20px;
+        border-radius: 15px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+        min-height: 200px;
+    }
+
+    .card-box .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #f1f5f9;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .card-box .card-header h3 {
+        margin: 0;
+        font-size: 1rem;
+        color: #0f172a;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .card-box .card-header h3 i {
+        color: #4e73df;
+    }
+
+    .card-box .card-header .total {
+        font-size: 0.8rem;
+        color: #94a3b8;
+        background: #f1f5f9;
+        padding: 4px 12px;
+        border-radius: 20px;
+    }
+
+    .card-box .empty-state {
+        text-align: center;
+        padding: 40px 20px;
+        color: #94a3b8;
+    }
+
+    .card-box .empty-state i {
+        font-size: 3rem;
+        margin-bottom: 15px;
+        display: block;
+        color: #cbd5e1;
+    }
+
+    .card-box .empty-state h4 {
+        color: #475569;
+        margin-bottom: 10px;
+    }
+
+    .aluno-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 15px;
+        border-bottom: 1px solid #f1f5f9;
+        transition: background 0.2s ease;
+        flex-wrap: wrap;
+        gap: 10px;
+        border-radius: 8px;
+    }
+
+    .aluno-item:hover {
+        background: #f8fafc;
+    }
+
+    .aluno-item:last-child {
+        border-bottom: none;
+    }
+
+    .aluno-info {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        flex: 1;
+        min-width: 200px;
+    }
+
+    .aluno-avatar {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #4e73df, #224abe);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        color: #fff;
+        font-size: 1rem;
+        flex-shrink: 0;
+    }
+
+    .aluno-details strong {
+        display: block;
+        color: #0f172a;
+        font-size: 0.95rem;
+    }
+
+    .aluno-details small {
+        color: #94a3b8;
+        font-size: 0.8rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .aluno-status {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+    }
+
+    .btn-status {
+        padding: 7px 14px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 0.8rem;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        color: white;
+    }
+
+    .btn-status:hover:not(:disabled) {
+        transform: scale(1.05);
+        box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+    }
+
+    .btn-status:active:not(:disabled) {
+        transform: scale(0.95);
+    }
+
+    .btn-status:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none !important;
+    }
+
+    .btn-presente { background: #10b981; }
+    .btn-presente:hover:not(:disabled) { background: #059669; }
+
+    .btn-falta { background: #ef4444; }
+    .btn-falta:hover:not(:disabled) { background: #dc2626; }
+
+    .btn-atraso { background: #f59e0b; }
+    .btn-atraso:hover:not(:disabled) { background: #d97706; }
+
+    .status-badge {
+        padding: 3px 10px;
+        border-radius: 20px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        display: inline-block;
+    }
+
+    .status-badge.presente {
+        background: #d1fae5;
+        color: #065f46;
+    }
+
+    .status-badge.falta {
+        background: #fecaca;
+        color: #991b1b;
+    }
+
+    .status-badge.atraso {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .status-badge.nao-marcado {
+        background: #e2e8f0;
+        color: #64748b;
+    }
+
+    .toast-container {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        max-width: 400px;
+        width: 100%;
+    }
+
+    .toast {
+        padding: 15px 25px;
+        border-radius: 12px;
+        color: white;
+        font-weight: 500;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        animation: slideInRight 0.5s ease;
+        min-width: 250px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .toast.success { background: #10b981; }
+    .toast.error { background: #ef4444; }
+    .toast.info { background: #4e73df; }
+    .toast.warning { background: #f59e0b; }
+
+    .toast i { font-size: 1.2rem; }
+
+    @keyframes slideInRight {
+        from { opacity: 0; transform: translateX(100px); }
+        to { opacity: 1; transform: translateX(0); }
+    }
+
+    .loading-spinner {
+        text-align: center;
+        padding: 40px;
+        color: #94a3b8;
+    }
+
+    .loading-spinner i {
+        font-size: 2rem;
+        animation: spin 1s linear infinite;
+        display: block;
+        margin-bottom: 10px;
+        color: #4e73df;
+    }
+
+    @keyframes spin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+
+    .menu-toggle {
+        display: none;
+        position: fixed;
+        top: 20px;
+        left: 20px;
+        z-index: 1001;
+        background: #0f172a;
+        color: white;
+        border: none;
+        padding: 12px 15px;
+        border-radius: 10px;
+        font-size: 1.2rem;
+        cursor: pointer;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+    }
+
+    .menu-toggle:hover {
+        background: #1e293b;
+    }
+
+    .overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0,0,0,0.5);
+        z-index: 999;
+    }
+
+    .overlay.active {
+        display: block;
+    }
+
+    @media (max-width: 768px) {
+        .sidebar {
+            transform: translateX(-100%);
+            width: 280px;
+        }
+
+        .sidebar.open {
+            transform: translateX(0);
+        }
+
+        .main {
+            margin-left: 0;
+            padding: 20px;
+        }
+
+        .header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .filter-bar {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .filter-bar input[type="date"] {
+            width: 100%;
+        }
+
+        .aluno-item {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .aluno-status {
+            justify-content: center;
+        }
+
+        .menu-toggle {
+            display: flex !important;
+        }
+
+        .stats-row {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .toast-container {
+            max-width: 90%;
+            right: 5%;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .stats-row {
+            grid-template-columns: 1fr;
+        }
+
+        .aluno-info {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .aluno-status {
+            flex-direction: column;
+            width: 100%;
+        }
+
+        .btn-status {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+</head>
+<body>
+
+<button class="menu-toggle" onclick="toggleSidebar()">
+    <i class="fas fa-bars"></i>
+</button>
+
+<div class="overlay" onclick="toggleSidebar()"></div>
+
+<div class="sidebar" id="sidebar">
+    <div class="logo">
+        <i class="fas fa-chalkboard-teacher"></i>
+        <div>
+            <h2>Educador</h2>
+            <span>Painel do Educador</span>
+        </div>
+    </div>
+
+    <a href="dashboard.html">
+        <i class="fas fa-chart-line"></i> Dashboard
+    </a>
+    <a href="alunos.html">
+        <i class="fas fa-child"></i> Alunos
+    </a>
+    <a href="frequencia.html" class="active">
+        <i class="fas fa-clipboard-list"></i> Frequência
+    </a>
+    <a href="turmas.html">
+        <i class="fas fa-school"></i> Turmas
+    </a>
+
+    <hr>
+
+    <a href="#" class="logout-btn" onclick="logout()">
+        <i class="fas fa-sign-out-alt"></i> Sair
+    </a>
+</div>
+
+<div class="main">
+
+    <div class="header">
+        <div class="page-title">
+            <h2>
+                <i class="fas fa-clipboard-list"></i>
+                Controle de Frequência
+            </h2>
+            <p>Registre e consulte a frequência dos alunos</p>
+        </div>
+        <div class="user-info">
+            <div class="avatar" id="avatarInicial">E</div>
+            <div>
+                <div class="user-name" id="userName">Carregando...</div>
+                <div class="user-role">Educador</div>
+            </div>
+            <span class="badge-role">Educador</span>
+        </div>
+    </div>
+
+    <div class="stats-row" id="statsRow">
+        <div class="stat-item">
+            <div class="stat-icon green"><i class="fas fa-check-circle"></i></div>
+            <div class="stat-info">
+                <div class="stat-value" id="statPresentes">0</div>
+                <div class="stat-label">Presentes</div>
+            </div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-icon red"><i class="fas fa-times-circle"></i></div>
+            <div class="stat-info">
+                <div class="stat-value" id="statFaltas">0</div>
+                <div class="stat-label">Faltas</div>
+            </div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-icon yellow"><i class="fas fa-clock"></i></div>
+            <div class="stat-info">
+                <div class="stat-value" id="statAtrasos">0</div>
+                <div class="stat-label">Atrasos</div>
+            </div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-icon blue"><i class="fas fa-users"></i></div>
+            <div class="stat-info">
+                <div class="stat-value" id="statTotal">0</div>
+                <div class="stat-label">Total de Alunos</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="filter-bar">
+        <label>
+            <i class="fas fa-calendar-alt"></i>
+            Data:
+        </label>
+        <input type="date" id="dataInput" />
+        <button class="btn btn-primary" onclick="loadAlunos()">
+            <i class="fas fa-search"></i> Filtrar
+        </button>
+        <button class="btn btn-secondary" onclick="setToday()">
+            <i class="fas fa-calendar-day"></i> Hoje
+        </button>
+        <button class="btn btn-success btn-sm" onclick="marcarTodos('presente')" id="btnTodosPresente">
+            <i class="fas fa-check-double"></i> Todos Presentes
+        </button>
+    </div>
+
+    <div class="card-box" id="lista">
+        <div class="loading-spinner">
+            <i class="fas fa-spinner"></i>
+            <p>Carregando alunos...</p>
+        </div>
+    </div>
+
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+/* ============================================
+   CONFIGURAÇÕES
+============================================ */
+const API_URL = "http://127.0.0.1:5000";
+
+/* ============================================
+   AUTH - VERIFICAÇÃO
+============================================ */
+const token = localStorage.getItem("token");
+const user = JSON.parse(localStorage.getItem("user") || "{}");
+
+// Função para verificar autenticação
+function checkAuth() {
+    if (!token) {
+        showToast("Token não encontrado. Faça login.", "error");
+        setTimeout(() => {
+            window.location.href = "/pages/auth/login.html";
+        }, 1500);
+        return false;
+    }
+
+    if (!user || !user.id) {
+        showToast("Dados do usuário não encontrados.", "error");
+        setTimeout(() => {
+            window.location.href = "/pages/auth/login.html";
+        }, 1500);
+        return false;
+    }
+
+    // Verifica se o usuário tem permissão
+    const allowedTypes = ['educador', 'funcionario', 'admin'];
+    if (!allowedTypes.includes(user.tipo)) {
+        showToast("Acesso negado. Você não tem permissão.", "error");
+        setTimeout(() => {
+            window.location.href = "/pages/auth/login.html";
+        }, 1500);
+        return false;
+    }
+
+    return true;
+}
+
+// Executa verificação
+if (!checkAuth()) {
+    throw new Error("Usuário não autenticado");
+}
+
+// Mostra nome do usuário no header
+document.addEventListener('DOMContentLoaded', function() {
+    const userNameEl = document.getElementById('userName');
+    userNameEl.textContent = user.nome || 'Educador';
+    
+    const avatarEl = document.getElementById('avatarInicial');
+    avatarEl.textContent = (user.nome || 'E').charAt(0).toUpperCase();
+
+    // Carrega dados iniciais
+    setToday();
+});
+
+/* ============================================
+   FUNÇÕES AUXILIARES
+============================================ */
+
+// Toast notifications
+function showToast(message, type = 'info') {
+    const container = document.getElementById('toastContainer');
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    
+    const iconMap = {
+        success: 'fa-check-circle',
+        error: 'fa-exclamation-circle',
+        info: 'fa-info-circle',
+        warning: 'fa-exclamation-triangle'
+    };
+    
+    toast.innerHTML = `
+        <i class="fas ${iconMap[type] || iconMap.info}"></i>
+        <span>${message}</span>
+        <button onclick="this.parentElement.remove()" style="
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            margin-left: auto;
+            font-size: 1.2rem;
+            opacity: 0.7;
+        ">&times;</button>
+    `;
+    
+    container.appendChild(toast);
+    
+    setTimeout(() => {
+        if (toast.parentElement) {
+            toast.style.opacity = '0';
+            toast.style.transform = 'translateX(100px)';
+            toast.style.transition = 'all 0.3s ease';
+            setTimeout(() => toast.remove(), 300);
+        }
+    }, 4000);
+}
+
+// Logout
+function logout() {
+    if (confirm('Tem certeza que deseja sair?')) {
+        localStorage.clear();
+        showToast('Saindo...', 'info');
+        setTimeout(() => {
+            window.location.href = "/pages/auth/login.html";
+        }, 500);
+    }
+}
+
+// Toggle sidebar mobile
+function toggleSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.querySelector('.overlay');
+    sidebar.classList.toggle('open');
+    overlay.classList.toggle('active');
+}
+
+// Set today's date
+function setToday() {
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('dataInput').value = today;
+    loadAlunos();
+}
+
+/* ============================================
+   FUNÇÃO PRINCIPAL - CARREGAR ALUNOS
+============================================ */
+async function loadAlunos() {
+    const lista = document.getElementById('lista');
+    const dataInput = document.getElementById('dataInput');
+    const data = dataInput.value;
+
+    if (!data) {
+        showToast('Por favor, selecione uma data', 'error');
+        return;
+    }
+
+    // Mostrar loading
+    lista.innerHTML = `
+        <div class="loading-spinner">
+            <i class="fas fa-spinner"></i>
+            <p>Carregando alunos...</p>
+        </div>
+    `;
+
+    try {
+        // Buscar alunos e frequências em uma única chamada
+        // ou buscar alunos e depois frequências
+        const [alunosRes, frequenciasRes] = await Promise.all([
+            fetch(`${API_URL}/api/alunos`, {
+                headers: {
+                    "Authorization": "Bearer " + token,
+                    "Accept": "application/json"
+                }
+            }),
+            fetch(`${API_URL}/api/frequencia?data=${data}`, {
+                headers: {
+                    "Authorization": "Bearer " + token,
+                    "Accept": "application/json"
+                }
+            })
+        ]);
+
+        // Verificar respostas
+        if (!alunosRes.ok) {
+            if (alunosRes.status === 401) {
+                showToast('Sessão expirada. Faça login novamente.', 'error');
+                setTimeout(() => {
+                    window.location.href = "/pages/auth/login.html";
+                }, 1500);
+                return;
+            }
+            throw new Error(`Erro ao buscar alunos: ${alunosRes.status}`);
+        }
+
+        if (!frequenciasRes.ok) {
+            // Se não encontrar frequências, continua com array vazio
+            if (frequenciasRes.status === 404) {
+                // Sem frequências para esta data, continua
+            } else if (frequenciasRes.status === 401) {
+                showToast('Sessão expirada. Faça login novamente.', 'error');
+                setTimeout(() => {
+                    window.location.href = "/pages/auth/login.html";
+                }, 1500);
+                return;
+            } else {
+                throw new Error(`Erro ao buscar frequências: ${frequenciasRes.status}`);
+            }
+        }
+
+        const alunos = await alunosRes.json();
+        let frequencias = [];
+        
+        try {
+            if (frequenciasRes.ok) {
+                frequencias = await frequenciasRes.json();
+            }
+        } catch (e) {
+            console.warn('Não foi possível carregar frequências:', e);
+        }
+
+        // Criar mapa de status por aluno
+        const statusMap = {};
+        if (Array.isArray(frequencias)) {
+            frequencias.forEach(f => {
+                if (f.aluno_id) {
+                    statusMap[f.aluno_id] = f.status;
+                }
+            });
+        }
+
+        // Combinar dados
+        const alunosComStatus = alunos.map(aluno => ({
+            ...aluno,
+            status: statusMap[aluno.id] || null
+        }));
+
+        // Atualizar estatísticas
+        let presentes = 0, faltas = 0, atrasos = 0;
+        alunosComStatus.forEach(a => {
+            if (a.status === 'presente') presentes++;
+            else if (a.status === 'falta') faltas++;
+            else if (a.status === 'atraso') atrasos++;
+        });
+
+        document.getElementById('statPresentes').textContent = presentes;
+        document.getElementById('statFaltas').textContent = faltas;
+        document.getElementById('statAtrasos').textContent = atrasos;
+        document.getElementById('statTotal').textContent = alunosComStatus.length;
+
+        // Se não tem alunos
+        if (!alunosComStatus || alunosComStatus.length === 0) {
+            lista.innerHTML = `
+                <div class="empty-state">
+                    <i class="fas fa-user-slash"></i>
+                    <h4>Nenhum aluno encontrado</h4>
+                    <p>Não há alunos cadastrados no sistema.</p>
+                    <button class="btn btn-primary" onclick="loadAlunos()" style="margin-top: 15px;">
+                        <i class="fas fa-redo"></i> Recarregar
+                    </button>
+                </div>
+            `;
+            return;
+        }
+
+        // Renderizar lista de alunos
+        let html = `
+            <div class="card-header">
+                <h3><i class="fas fa-users"></i> Lista de Alunos</h3>
+                <span class="total">${alunosComStatus.length} alunos</span>
+            </div>
+        `;
+
+        alunosComStatus.forEach(aluno => {
+            const statusText = aluno.status ? 
+                `<span class="status-badge ${aluno.status}">${aluno.status.charAt(0).toUpperCase() + aluno.status.slice(1)}</span>` :
+                `<span class="status-badge nao-marcado">Não marcado</span>`;
+
+            const turmaDisplay = aluno.turma || aluno.turma_nome || 'Sem turma';
+
+            html += `
+                <div class="aluno-item" id="aluno-${aluno.id}">
+                    <div class="aluno-info">
+                        <div class="aluno-avatar">
+                            ${aluno.nome ? aluno.nome.charAt(0).toUpperCase() : '?'}
+                        </div>
+                        <div class="aluno-details">
+                            <strong>${aluno.nome || 'Aluno sem nome'}</strong>
+                            <small>
+                                <i class="fas fa-users"></i> ${turmaDisplay}
+                                ${statusText}
+                            </small>
+                        </div>
+                    </div>
+
+                    <div class="aluno-status">
+                        <button class="btn-status btn-presente" onclick="marcar('${aluno.id}','presente')" ${aluno.status === 'presente' ? 'disabled' : ''}>
+                            <i class="fas fa-check"></i> Presente
+                        </button>
+                        <button class="btn-status btn-falta" onclick="marcar('${aluno.id}','falta')" ${aluno.status === 'falta' ? 'disabled' : ''}>
+                            <i class="fas fa-times"></i> Falta
+                        </button>
+                        <button class="btn-status btn-atraso" onclick="marcar('${aluno.id}','atraso')" ${aluno.status === 'atraso' ? 'disabled' : ''}>
+                            <i class="fas fa-clock"></i> Atraso
+                        </button>
+                    </div>
+                </div>
+            `;
+        });
+
+        lista.innerHTML = html;
+
+    } catch (error) {
+        console.error('Erro ao carregar alunos:', error);
+        lista.innerHTML = `
+            <div class="empty-state">
+                <i class="fas fa-exclamation-triangle" style="color: #ef4444;"></i>
+                <h4>Erro ao carregar dados</h4>
+                <p>${error.message || 'Não foi possível carregar os alunos. Tente novamente.'}</p>
+                <button class="btn btn-primary" onclick="loadAlunos()" style="margin-top: 15px;">
+                    <i class="fas fa-redo"></i> Tentar novamente
+                </button>
+            </div>
+        `;
+        showToast('Erro ao carregar alunos: ' + error.message, 'error');
+    }
+}
+
+/* ============================================
+   MARCAR FREQUÊNCIA - CORRIGIDO
+============================================ */
+async function marcar(aluno_id, status) {
+    // VALIDAÇÕES
+    if (!aluno_id) {
+        showToast('ID do aluno inválido', 'error');
+        return;
+    }
+
+    const validStatus = ['presente', 'falta', 'atraso'];
+    if (!validStatus.includes(status)) {
+        showToast(`Status "${status}" não é válido`, 'error');
+        return;
+    }
+
+    const data = document.getElementById('dataInput').value;
+    if (!data) {
+        showToast('Selecione uma data primeiro', 'error');
+        return;
+    }
+
+    // Desabilitar botões do aluno
+    const alunoItem = document.getElementById(`aluno-${aluno_id}`);
+    if (alunoItem) {
+        alunoItem.querySelectorAll('.btn-status').forEach(btn => btn.disabled = true);
+    }
+
+    // Preparar payload
+    const payload = {
+        aluno_id: aluno_id,
+        status: status,
+        data: data
+    };
+
+    console.log('📤 Enviando:', payload);
+
+    try {
+        const response = await fetch(`${API_URL}/api/frequencia/marcar`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": "Bearer " + token
+            },
+            body: JSON.stringify(payload)
+        });
+
+        // Tentar parsear resposta
+        let result;
+        try {
+            result = await response.json();
+        } catch (e) {
+            // Se não for JSON, pegar texto
+            const text = await response.text();
+            console.error('Resposta não é JSON:', text);
+            throw new Error('Erro no servidor: resposta inválida');
+        }
+
+        console.log('📥 Resposta:', result);
+
+        if (!response.ok) {
+            // Tratar erros específicos
+            if (response.status === 401) {
+                showToast('Sessão expirada. Faça login novamente.', 'error');
+                setTimeout(() => {
+                    window.location.href = "/pages/auth/login.html";
+                }, 1500);
+                return;
+            }
+
+            if (response.status === 404) {
+                throw new Error('Aluno não encontrado');
+            }
+
+            if (response.status === 400) {
+                throw new Error(result.message || 'Dados inválidos');
+            }
+
+            if (response.status === 409) {
+                throw new Error('Frequência já registrada para esta data');
+            }
+
+            throw new Error(result.message || `Erro ${response.status}`);
+        }
+
+        // Sucesso
+        const statusLabels = {
+            'presente': 'Presente ✅',
+            'falta': 'Falta ❌',
+            'atraso': 'Atraso ⏰'
+        };
+        
+        showToast(`✅ Frequência marcada como "${statusLabels[status]}" com sucesso!`, 'success');
+        
+        // Recarregar lista
+        await loadAlunos();
+
+    } catch (error) {
+        console.error('❌ Erro:', error);
+        showToast(`❌ ${error.message}`, 'error');
+        
+        // Reabilitar botões em caso de erro
+        if (alunoItem) {
+            alunoItem.querySelectorAll('.btn-status').forEach(btn => btn.disabled = false);
+        }
+    }
+}
+
+/* ============================================
+   MARCAR TODOS COMO PRESENTES
+============================================ */
+async function marcarTodos(status) {
+    const data = document.getElementById('dataInput').value;
+    
+    if (!data) {
+        showToast('Selecione uma data primeiro', 'error');
+        return;
+    }
+
+    if (!confirm(`Marcar TODOS os alunos como "${status}" na data ${data}?`)) {
+        return;
+    }
+
+    const btn = document.getElementById('btnTodosPresente');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processando...';
+
+    try {
+        // Buscar todos os alunos
+        const resAlunos = await fetch(`${API_URL}/api/alunos`, {
+            headers: {
+                "Authorization": "Bearer " + token
+            }
+        });
+
+        if (!resAlunos.ok) {
+            throw new Error('Erro ao buscar alunos');
+        }
+
+        const alunos = await resAlunos.json();
+
+        if (!alunos || alunos.length === 0) {
+            showToast('Nenhum aluno encontrado', 'warning');
+            return;
+        }
+
+        let sucessos = 0;
+        let erros = 0;
+
+        // Marcar cada aluno
+        for (const aluno of alunos) {
+            try {
+                const payload = {
+                    aluno_id: aluno.id,
+                    status: status,
+                    data: data
+                };
+
+                const res = await fetch(`${API_URL}/api/frequencia/marcar`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": "Bearer " + token
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (res.ok) {
+                    sucessos++;
+                } else {
+                    erros++;
+                    console.error(`Erro ao marcar aluno ${aluno.id}:`, await res.text());
+                }
+            } catch (e) {
+                erros++;
+                console.error(`Erro ao marcar aluno ${aluno.id}:`, e);
+            }
+        }
+
+        showToast(`✅ ${sucessos} alunos marcados como "${status}"`, 'success');
+        if (erros > 0) {
+            showToast(`⚠️ ${erros} alunos não foram marcados`, 'warning');
+        }
+
+        // Recarregar lista
+        await loadAlunos();
+
+    } catch (error) {
+        console.error('Erro ao marcar todos:', error);
+        showToast('Erro ao marcar todos os alunos: ' + error.message, 'error');
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-check-double"></i> Todos Presentes';
+    }
+}
+
+/* ============================================
+   EVENTOS
+============================================ */
+document.addEventListener('DOMContentLoaded', function() {
+    // Se não tiver data, carrega hoje
+    if (!document.getElementById('dataInput').value) {
+        setToday();
+    } else {
+        loadAlunos();
+    }
+});
+
+// Atualizar ao mudar data
+document.getElementById('dataInput').addEventListener('change', function() {
+    loadAlunos();
+});
+
+// Atualizar ao pressionar Enter
+document.getElementById('dataInput').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        loadAlunos();
+    }
+});
+
+console.log('📋 Sistema de Frequência inicializado');
+console.log('👤 Usuário:', user.nome || 'Educador');
+console.log('🔗 API URL:', API_URL);
+</script>
+
+</body>
+</html>

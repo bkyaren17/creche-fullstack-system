@@ -1,0 +1,14 @@
+[
+  {
+    "_id": "6a31f225a86031eb99a9125f",
+    "nome": "BERÇARIO A",
+    "alunos": [],
+    "capacidade": 20,
+    "sala": "sala 01",
+    "horario": "08:00 - 18:00",
+    "ativo": true,
+    "createdAt": "2026-06-17T01:02:29.477Z",
+    "updatedAt": "2026-06-17T01:02:29.477Z",
+    "__v": 0
+  }
+]

@@ -1,0 +1,18 @@
+
+RESUMO DA EXPORTAÇÃO
+====================
+Banco de dados: crechesystemfullstack
+Data: 21/06/2026, 13:29:55
+Total de coleções: 9
+Total de documentos: 9
+
+Detalhes por coleção:
+  - alunos: 1 documentos
+  - responsavels: 0 documentos
+  - financeiro: 0 documentos
+  - configuracao: 0 documentos
+  - users: 7 documentos
+  - frequencias: 0 documentos
+  - pagamentos: 0 documentos
+  - educadors: 0 documentos
+  - turmas: 1 documentos

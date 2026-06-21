@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<title>Reset Password</title>
+</head>
+
+<body>
+
+<h2>Nova Senha</h2>
+
+<form id="formReset">
+
+    <input type="password" id="senha" placeholder="Nova senha" required>
+
+    <button type="submit">Atualizar senha</button>
+
+</form>
+
+<p id="msg"></p>
+
+<script>
+const token = new URLSearchParams(window.location.search).get("token");
+
+document.getElementById("formReset").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const senha = document.getElementById("senha").value;
+
+    const res = await fetch(`http://127.0.0.1:5000/api/auth/reset-password/${token}`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ senha })
+    });
+
+    const data = await res.json();
+
+    if (res.ok) {
+        document.getElementById("msg").innerText = "Senha atualizada com sucesso!";
+    } else {
+        document.getElementById("msg").innerText = data.message;
+    }
+});
+</script>
+
+</body>
+</html>

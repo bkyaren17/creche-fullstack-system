@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Professores - Creche System</title>
+
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: #f4f6fb;
+        display: flex;
+    }
+
+    /* ===== SIDEBAR ===== */
+    .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 260px;
+        height: 100%;
+        background: #0f172a;
+        color: #fff;
+        padding: 25px 20px;
+        overflow-y: auto;
+        z-index: 1000;
+        transition: transform 0.3s ease;
+    }
+
+    .sidebar h3 {
+        font-size: 1.3rem;
+        margin-bottom: 25px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid #1e293b;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .sidebar h3 i {
+        font-size: 1.8rem;
+        color: #4e73df;
+    }
+
+    .sidebar a {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: #cbd5e1;
+        text-decoration: none;
+        padding: 12px 15px;
+        border-radius: 10px;
+        margin-bottom: 5px;
+        transition: all 0.3s ease;
+        font-size: 0.95rem;
+    }
+
+    .sidebar a i {
+        width: 20px;
+        font-size: 1.1rem;
+    }
+
+    .sidebar a:hover {
+        background: #1e293b;
+        color: #fff;
+        transform: translateX(5px);
+    }
+
+    .sidebar a.active {
+        background: #1e293b;
+        color: #fff;
+        border-left: 3px solid #4e73df;
+    }
+
+    .sidebar hr {
+        border: none;
+        border-top: 1px solid #1e293b;
+        margin: 15px 0;
+    }
+
+    .sidebar .logout-btn {
+        color: #ef4444;
+        margin-top: 10px;
+    }
+
+    .sidebar .logout-btn:hover {
+        background: #450a0a;
+        color: #fca5a5;
+    }
+
+    /* ===== MAIN ===== */
+    .main {
+        margin-left: 260px;
+        padding: 30px;
+        flex: 1;
+        min-height: 100vh;
+    }
+
+    .main-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .main-header h2 {
+        margin: 0;
+        color: #0f172a;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .main-header h2 i {
+        color: #4e73df;
+    }
+
+    .main-header .user-info {
+        color: #64748b;
+        font-size: 0.9rem;
+    }
+
+    .main-header .user-info i {
+        margin-right: 5px;
+    }
+
+    /* ===== TOOLBAR ===== */
+    .toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+        flex-wrap: wrap;
+        gap: 15px;
+        background: #fff;
+        padding: 15px 20px;
+        border-radius: 15px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+
+    .toolbar .search-box {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex: 1;
+        max-width: 400px;
+    }
+
+    .toolbar .search-box i {
+        color: #94a3b8;
+        font-size: 1rem;
+    }
+
+    .toolbar .search-box input {
+        flex: 1;
+        padding: 10px 15px;
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+        background: #f8fafc;
+        min-width: 150px;
+    }
+
+    .toolbar .search-box input:focus {
+        border-color: #4e73df;
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(78, 115, 223, 0.15);
+        background: #fff;
+    }
+
+    .toolbar-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    /* ===== BOTÕES ===== */
+    .btn {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        white-space: nowrap;
+    }
+
+    .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    .btn:active {
+        transform: translateY(0);
+    }
+
+    .btn-primary {
+        background: #4e73df;
+        color: #fff;
+    }
+
+    .btn-primary:hover {
+        background: #2e59d9;
+    }
+
+    .btn-success {
+        background: #10b981;
+        color: #fff;
+    }
+
+    .btn-success:hover {
+        background: #059669;
+    }
+
+    .btn-warning {
+        background: #f59e0b;
+        color: #fff;
+    }
+
+    .btn-warning:hover {
+        background: #d97706;
+    }
+
+    .btn-danger {
+        background: #ef4444;
+        color: #fff;
+    }
+
+    .btn-danger:hover {
+        background: #dc2626;
+    }
+
+    .btn-secondary {
+        background: #64748b;
+        color: #fff;
+    }
+
+    .btn-secondary:hover {
+        background: #475569;
+    }
+
+    .btn-sm {
+        padding: 6px 14px;
+        font-size: 0.8rem;
+        border-radius: 6px;
+    }
+
+    .btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none !important;
+    }
+
+    /* ===== CARD ===== */
+    .card {
+        background: #fff;
+        border-radius: 15px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        overflow: hidden;
+    }
+
+    .card-header {
+        padding: 20px 25px;
+        border-bottom: 2px solid #f1f5f9;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .card-header h3 {
+        margin: 0;
+        color: #0f172a;
+        font-size: 1.1rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .card-header h3 i {
+        color: #4e73df;
+    }
+
+    .card-header .badge-count {
+        background: #e2e8f0;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        color: #475569;
+        font-weight: 600;
+    }
+
+    .card-body {
+        padding: 0;
+        overflow-x: auto;
+    }
+
+    /* ===== TABELA ===== */
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.95rem;
+    }
+
+    table thead {
+        background: #f8fafc;
+    }
+
+    table th {
+        text-align: left;
+        padding: 14px 20px;
+        font-weight: 600;
+        color: #475569;
+        border-bottom: 2px solid #e2e8f0;
+        white-space: nowrap;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    table td {
+        padding: 14px 20px;
+        border-bottom: 1px solid #f1f5f9;
+        vertical-align: middle;
+    }
+
+    table tbody tr:hover {
+        background: #f8fafc;
+    }
+
+    table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .professor-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .professor-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #4e73df, #224abe);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-weight: 700;
+        font-size: 1rem;
+        flex-shrink: 0;
+    }
+
+    .professor-details .nome {
+        font-weight: 600;
+        color: #0f172a;
+        display: block;
+    }
+
+    .professor-details .email {
+        font-size: 0.85rem;
+        color: #94a3b8;
+        display: block;
+    }
+
+    .role-badge {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        background: #dbeafe;
+        color: #1e40af;
+    }
+
+    .role-badge.administrador {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .role-badge.professor {
+        background: #d1fae5;
+        color: #065f46;
+    }
+
+    .role-badge.auxiliar {
+        background: #e0e7ff;
+        color: #3730a3;
+    }
+
+    .actions {
+        display: flex;
+        gap: 5px;
+        flex-wrap: wrap;
+    }
+
+    /* ===== LOADING ===== */
+    .loading-spinner {
+        text-align: center;
+        padding: 40px;
+        color: #94a3b8;
+    }
+
+    .loading-spinner i {
+        font-size: 2rem;
+        animation: spin 1s linear infinite;
+        display: block;
+        margin-bottom: 10px;
+    }
+
+    @keyframes spin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+
+    /* ===== EMPTY STATE ===== */
+    .empty-state {
+        text-align: center;
+        padding: 50px 20px;
+        color: #94a3b8;
+    }
+
+    .empty-state i {
+        font-size: 4rem;
+        margin-bottom: 20px;
+        display: block;
+        color: #cbd5e1;
+    }
+
+    .empty-state h4 {
+        color: #475569;
+        margin-bottom: 10px;
+        font-size: 1.2rem;
+    }
+
+    .empty-state p {
+        color: #94a3b8;
+        margin-bottom: 20px;
+    }
+
+    /* ===== MODAL ===== */
+    .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.5);
+        z-index: 1000;
+        justify-content: center;
+        align-items: center;
+        backdrop-filter: blur(4px);
+        animation: fadeIn 0.3s ease;
+    }
+
+    .modal.show {
+        display: flex;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    .modal-content {
+        background: #fff;
+        padding: 35px;
+        border-radius: 20px;
+        width: 90%;
+        max-width: 450px;
+        box-shadow: 0 25px 60px rgba(0,0,0,0.3);
+        animation: slideUp 0.3s ease;
+        max-height: 90vh;
+        overflow-y: auto;
+    }
+
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px) scale(0.95);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #f1f5f9;
+    }
+
+    .modal-header h3 {
+        margin: 0;
+        color: #0f172a;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 1.3rem;
+    }
+
+    .modal-header h3 i {
+        color: #4e73df;
+    }
+
+    .modal-close {
+        background: none;
+        border: none;
+        font-size: 1.5rem;
+        cursor: pointer;
+        color: #94a3b8;
+        transition: all 0.3s ease;
+        padding: 5px;
+    }
+
+    .modal-close:hover {
+        color: #ef4444;
+        transform: rotate(90deg);
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-group label {
+        display: block;
+        font-weight: 600;
+        color: #475569;
+        margin-bottom: 8px;
+        font-size: 0.9rem;
+    }
+
+    .form-group label i {
+        margin-right: 6px;
+        color: #4e73df;
+    }
+
+    .form-group input,
+    .form-group select {
+        width: 100%;
+        padding: 12px 15px;
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+        background: #f8fafc;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+        border-color: #4e73df;
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(78, 115, 223, 0.15);
+        background: #fff;
+    }
+
+    .form-group input.is-invalid,
+    .form-group select.is-invalid {
+        border-color: #ef4444;
+    }
+
+    .form-group .error-message {
+        font-size: 0.8rem;
+        color: #ef4444;
+        margin-top: 5px;
+        display: none;
+    }
+
+    .form-group .error-message.show {
+        display: block;
+    }
+
+    .modal-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 10px;
+    }
+
+    .modal-actions .btn {
+        flex: 1;
+        justify-content: center;
+    }
+
+    /* ===== TOAST ===== */
+    .toast-container {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .toast {
+        padding: 15px 25px;
+        border-radius: 12px;
+        color: white;
+        font-weight: 500;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        animation: slideInRight 0.5s ease;
+        min-width: 250px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .toast.success {
+        background: #10b981;
+    }
+
+    .toast.error {
+        background: #ef4444;
+    }
+
+    .toast.info {
+        background: #4e73df;
+    }
+
+    .toast i {
+        font-size: 1.2rem;
+    }
+
+    @keyframes slideInRight {
+        from {
+            opacity: 0;
+            transform: translateX(100px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    /* ===== MOBILE ===== */
+    .menu-toggle {
+        display: none;
+        position: fixed;
+        top: 20px;
+        left: 20px;
+        z-index: 1001;
+        background: #0f172a;
+        color: white;
+        border: none;
+        padding: 12px 15px;
+        border-radius: 10px;
+        font-size: 1.2rem;
+        cursor: pointer;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+    }
+
+    .menu-toggle:hover {
+        background: #1e293b;
+    }
+
+    .overlay-mobile {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0,0,0,0.5);
+        z-index: 999;
+    }
+
+    .overlay-mobile.active {
+        display: block;
+    }
+
+    @media (max-width: 768px) {
+        .sidebar {
+            transform: translateX(-100%);
+            width: 280px;
+        }
+
+        .sidebar.open {
+            transform: translateX(0);
+        }
+
+        .main {
+            margin-left: 0;
+            padding: 20px;
+        }
+
+        .main-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .toolbar {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .toolbar .search-box {
+            max-width: 100%;
+        }
+
+        .toolbar-actions {
+            width: 100%;
+        }
+
+        .toolbar-actions .btn {
+            flex: 1;
+            justify-content: center;
+        }
+
+        .menu-toggle {
+            display: flex !important;
+        }
+
+        .modal-content {
+            padding: 25px;
+            width: 95%;
+        }
+
+        .actions {
+            flex-direction: column;
+        }
+
+        .toast {
+            min-width: 200px;
+            font-size: 0.9rem;
+        }
+
+        table {
+            font-size: 0.85rem;
+        }
+
+        table th,
+        table td {
+            padding: 10px 12px;
+        }
+
+        .professor-info {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+    }
+</style>
+</head>
+<body>
+
+<!-- Menu Toggle (Mobile) -->
+<button class="menu-toggle" onclick="toggleSidebar()">
+    <i class="fas fa-bars"></i>
+</button>
+
+<!-- Overlay Mobile -->
+<div class="overlay-mobile" onclick="toggleSidebar()"></div>
+
+<!-- SIDEBAR -->
+<div class="sidebar" id="sidebar">
+    <h3>
+        <i class="fas fa-user-shield"></i>
+        Admin
+    </h3>
+
+    <a href="dashboard.html">
+        <i class="fas fa-chart-line"></i> Dashboard
+    </a>
+    <a href="alunos.html">
+        <i class="fas fa-child"></i> Alunos
+    </a>
+    <a href="professores.html" class="active">
+        <i class="fas fa-chalkboard-teacher"></i> Professores
+    </a>
+    <a href="turmas.html">
+        <i class="fas fa-school"></i> Turmas
+    </a>
+
+    <hr>
+
+    <a href="#" class="logout-btn" onclick="logout()">
+        <i class="fas fa-sign-out-alt"></i> Sair
+    </a>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+    <div class="main-header">
+        <h2>
+            <i class="fas fa-chalkboard-teacher"></i>
+            Gestão de Professores
+        </h2>
+        <div class="user-info">
+            <i class="fas fa-user-circle"></i>
+            <span id="userName">Carregando...</span>
+        </div>
+    </div>
+
+    <!-- TOOLBAR -->
+    <div class="toolbar">
+        <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input id="searchInput" type="text" placeholder="Pesquisar professor...">
+        </div>
+        <div class="toolbar-actions">
+            <button class="btn btn-primary" onclick="openCreate()">
+                <i class="fas fa-plus"></i> Novo Professor
+            </button>
+        </div>
+    </div>
+
+    <!-- TABLE CARD -->
+    <div class="card">
+        <div class="card-header">
+            <h3>
+                <i class="fas fa-users"></i>
+                Professores Cadastrados
+                <span class="badge-count" id="totalProfessores">0</span>
+            </h3>
+        </div>
+        <div class="card-body">
+            <div id="tableContainer">
+                <div class="loading-spinner">
+                    <i class="fas fa-spinner"></i>
+                    <p>Carregando professores...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- MODAL -->
+<div class="modal" id="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>
+                <i class="fas fa-chalkboard-teacher"></i>
+                <span id="modalTitle">Novo Professor</span>
+            </h3>
+            <button class="modal-close" onclick="closeModal()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+
+        <form id="professorForm" novalidate>
+            <div class="form-group">
+                <label for="nomeInput">
+                    <i class="fas fa-user"></i> Nome Completo *
+                </label>
+                <input type="text" id="nomeInput" placeholder="Ex: Maria Silva" required>
+                <div class="error-message" id="nomeError">O nome é obrigatório (mínimo 3 caracteres)</div>
+            </div>
+
+            <div class="form-group">
+                <label for="emailInput">
+                    <i class="fas fa-envelope"></i> Email *
+                </label>
+                <input type="email" id="emailInput" placeholder="exemplo@email.com" required>
+                <div class="error-message" id="emailError">Por favor, insira um email válido</div>
+            </div>
+
+            <div class="form-group">
+                <label for="funcaoInput">
+                    <i class="fas fa-briefcase"></i> Função *
+                </label>
+                <select id="funcaoInput" required>
+                    <option value="">Selecione uma função...</option>
+                    <option value="Professor">👨‍🏫 Professor</option>
+                    <option value="Auxiliar">👩‍🏫 Auxiliar</option>
+                    <option value="Coordenador">📋 Coordenador</option>
+                    <option value="Administrador">👔 Administrador</option>
+                </select>
+                <div class="error-message" id="funcaoError">Por favor, selecione uma função</div>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" onclick="closeModal()">
+                    <i class="fas fa-times"></i> Cancelar
+                </button>
+                <button type="submit" class="btn btn-primary" id="submitBtn">
+                    <i class="fas fa-save"></i> <span id="btnText">Salvar</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+/* =========================
+   CONFIGURAÇÕES
+========================= */
+const API_URL = "http://127.0.0.1:5000";
+
+/* =========================
+   AUTH - VERIFICAÇÃO
+========================= */
+const token = localStorage.getItem("token");
+const user = JSON.parse(localStorage.getItem("user") || "{}");
+
+if (!token || !user || !user.id) {
+    showToast("Sessão expirada. Faça login novamente.", "error");
+    setTimeout(() => {
+        window.location.href = "login.html";
+    }, 1500);
+}
+
+let editId = null;
+let isSubmitting = false;
+let professores = [];
+
+// Exibir nome do usuário
+document.addEventListener('DOMContentLoaded', function() {
+    const userNameEl = document.getElementById('userName');
+    userNameEl.textContent = user.nome || 'Administrador';
+    
+    loadProfessores();
+});
+
+/* =========================
+   FUNÇÃO PARA TOAST (NOTIFICAÇÕES)
+========================= */
+function showToast(message, type = 'info') {
+    const container = document.getElementById('toastContainer');
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    
+    const iconMap = {
+        success: 'fa-check-circle',
+        error: 'fa-exclamation-circle',
+        info: 'fa-info-circle'
+    };
+    
+    toast.innerHTML = `
+        <i class="fas ${iconMap[type] || iconMap.info}"></i>
+        <span>${message}</span>
+    `;
+    
+    container.appendChild(toast);
+    
+    setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateX(100px)';
+        setTimeout(() => toast.remove(), 500);
+    }, 3000);
+}
+
+/* =========================
+   LOGOUT
+========================= */
+function logout() {
+    if (confirm('Tem certeza que deseja sair?')) {
+        localStorage.clear();
+        showToast('Saindo...', 'info');
+        setTimeout(() => {
+            window.location.href = "login.html";
+        }, 500);
+    }
+}
+
+/* =========================
+   TOGGLE SIDEBAR (MOBILE)
+========================= */
+function toggleSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.querySelector('.overlay-mobile');
+    sidebar.classList.toggle('open');
+    overlay.classList.toggle('active');
+}
+
+/* =========================
+   LOAD PROFESSORES
+========================= */
+async function loadProfessores() {
+    const tableContainer = document.getElementById('tableContainer');
+
+    try {
+        const res = await fetch(`${API_URL}/api/professores`, {
+            headers: {
+                "Authorization": "Bearer " + token,
+                "Accept": "application/json"
+            }
+        });
+
+        if (!res.ok) {
+            if (res.status === 401) {
+                showToast('Sessão expirada. Faça login novamente.', 'error');
+                setTimeout(() => {
+                    window.location.href = "login.html";
+                }, 1500);
+                return;
+            }
+            throw new Error(`Erro ${res.status}: ${res.statusText}`);
+        }
+
+        const data = await res.json();
+        professores = data || [];
+        
+        // Atualizar contador
+        document.getElementById('totalProfessores').textContent = professores.length;
+
+        renderProfessores(professores);
+
+    } catch (error) {
+        console.error('Erro ao carregar professores:', error);
+        tableContainer.innerHTML = `
+            <div class="empty-state">
+                <i class="fas fa-exclamation-triangle" style="color: #ef4444;"></i>
+                <h4>Erro ao carregar dados</h4>
+                <p>${error.message || 'Não foi possível carregar os professores.'}</p>
+                <button class="btn btn-primary" onclick="loadProfessores()">
+                    <i class="fas fa-redo"></i> Tentar novamente
+                </button>
+            </div>
+        `;
+        showToast('Erro ao carregar professores', 'error');
+    }
+}
+
+/* =========================
+   RENDER PROFESSORES
+========================= */
+function renderProfessores(data) {
+    const tableContainer = document.getElementById('tableContainer');
+
+    if (!data || data.length === 0) {
+        tableContainer.innerHTML = `
+            <div class="empty-state">
+                <i class="fas fa-chalkboard-teacher"></i>
+                <h4>Nenhum professor cadastrado</h4>
+                <p>Comece cadastrando o primeiro professor!</p>
+                <button class="btn btn-primary" onclick="openCreate()">
+                    <i class="fas fa-plus"></i> Cadastrar Professor
+                </button>
+            </div>
+        `;
+        return;
+    }
+
+    // Função para determinar cor do badge
+    function getRoleBadgeClass(funcao) {
+        const role = (funcao || '').toLowerCase();
+        if (role.includes('admin')) return 'administrador';
+        if (role.includes('coord')) return 'professor';
+        if (role.includes('aux')) return 'auxiliar';
+        return '';
+    }
+
+    let html = `
+        <table>
+            <thead>
+                <tr>
+                    <th>Professor</th>
+                    <th>Email</th>
+                    <th>Função</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+    `;
+
+    data.forEach(p => {
+        const nome = p.nome || 'Nome não informado';
+        const email = p.email || 'Email não informado';
+        const funcao = p.funcao || 'Não definida';
+        const inicial = nome.charAt(0).toUpperCase();
+
+        html += `
+            <tr>
+                <td>
+                    <div class="professor-info">
+                        <div class="professor-avatar">${inicial}</div>
+                        <div class="professor-details">
+                            <span class="nome">${nome}</span>
+                        </div>
+                    </div>
+                </td>
+                <td>${email}</td>
+                <td>
+                    <span class="role-badge ${getRoleBadgeClass(funcao)}">${funcao}</span>
+                </td>
+                <td>
+                    <div class="actions">
+                        <button class="btn btn-warning btn-sm" onclick="editarProfessor('${p._id}','${nome.replace(/'/g, "\\'")}','${email.replace(/'/g, "\\'")}','${funcao.replace(/'/g, "\\'")}')">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-danger btn-sm" onclick="deletarProfessor('${p._id}')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </td>
+            </tr>
+        `;
+    });
+
+    html += `</tbody></table>`;
+    tableContainer.innerHTML = html;
+}
+
+/* =========================
+   SEARCH
+========================= */
+document.getElementById('searchInput').addEventListener('input', function(e) {
+    const value = e.target.value.toLowerCase().trim();
+
+    if (!value) {
+        renderProfessores(professores);
+        return;
+    }
+
+    const filtered = professores.filter(p =>
+        (p.nome || '').toLowerCase().includes(value) ||
+        (p.email || '').toLowerCase().includes(value) ||
+        (p.funcao || '').toLowerCase().includes(value)
+    );
+
+    renderProfessores(filtered);
+});
+
+/* =========================
+   MODAL
+========================= */
+function openCreate() {
+    editId = null;
+    document.getElementById('modalTitle').textContent = 'Novo Professor';
+    document.getElementById('btnText').textContent = 'Salvar';
+    document.getElementById('submitBtn').innerHTML = '<i class="fas fa-save"></i> <span id="btnText">Salvar</span>';
+    document.getElementById('professorForm').reset();
+    
+    // Limpar erros
+    document.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
+    document.querySelectorAll('.error-message.show').forEach(el => el.classList.remove('show'));
+    
+    openModal();
+}
+
+function editarProfessor(id, nome, email, funcao) {
+    editId = id;
+    document.getElementById('modalTitle').textContent = '✏️ Editar Professor';
+    document.getElementById('btnText').textContent = 'Atualizar';
+    document.getElementById('submitBtn').innerHTML = '<i class="fas fa-save"></i> <span id="btnText">Atualizar</span>';
+    
+    document.getElementById('nomeInput').value = nome;
+    document.getElementById('emailInput').value = email;
+    document.getElementById('funcaoInput').value = funcao;
+    
+    // Limpar erros
+    document.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
+    document.querySelectorAll('.error-message.show').forEach(el => el.classList.remove('show'));
+    
+    openModal();
+}
+
+function openModal() {
+    const modal = document.getElementById('modal');
+    modal.classList.add('show');
+    modal.style.display = 'flex';
+    
+    setTimeout(() => {
+        document.getElementById('nomeInput').focus();
+    }, 100);
+}
+
+function closeModal() {
+    const modal = document.getElementById('modal');
+    modal.classList.remove('show');
+    
+    setTimeout(() => {
+        modal.style.display = 'none';
+    }, 300);
+}
+
+/* =========================
+   SALVAR PROFESSOR
+========================= */
+document.getElementById('professorForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    if (isSubmitting) return;
+
+    const nome = document.getElementById('nomeInput').value.trim();
+    const email = document.getElementById('emailInput').value.trim();
+    const funcao = document.getElementById('funcaoInput').value;
+
+    // Validações
+    let isValid = true;
+
+    if (!nome || nome.length < 3) {
+        document.getElementById('nomeInput').classList.add('is-invalid');
+        document.getElementById('nomeError').classList.add('show');
+        isValid = false;
+    } else {
+        document.getElementById('nomeInput').classList.remove('is-invalid');
+        document.getElementById('nomeError').classList.remove('show');
+    }
+
+    if (!email || !email.includes('@') || !email.includes('.')) {
+        document.getElementById('emailInput').classList.add('is-invalid');
+        document.getElementById('emailError').classList.add('show');
+        isValid = false;
+    } else {
+        document.getElementById('emailInput').classList.remove('is-invalid');
+        document.getElementById('emailError').classList.remove('show');
+    }
+
+    if (!funcao) {
+        document.getElementById('funcaoInput').classList.add('is-invalid');
+        document.getElementById('funcaoError').classList.add('show');
+        isValid = false;
+    } else {
+        document.getElementById('funcaoInput').classList.remove('is-invalid');
+        document.getElementById('funcaoError').classList.remove('show');
+    }
+
+    if (!isValid) {
+        showToast('❌ Por favor, preencha todos os campos obrigatórios', 'error');
+        return;
+    }
+
+    isSubmitting = true;
+    const submitBtn = document.getElementById('submitBtn');
+    const btnText = document.getElementById('btnText');
+    
+    submitBtn.disabled = true;
+    btnText.textContent = 'Salvando...';
+
+    const body = { nome, email, funcao };
+
+    const url = editId 
+        ? `${API_URL}/api/professores/${editId}`
+        : `${API_URL}/api/professores`;
+    
+    const method = editId ? "PUT" : "POST";
+
+    try {
+        const res = await fetch(url, {
+            method,
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": "Bearer " + token,
+                "Accept": "application/json"
+            },
+            body: JSON.stringify(body)
+        });
+
+        if (!res.ok) {
+            const errorData = await res.json().catch(() => null);
+            const errorMessage = (errorData && errorData.message) ? errorData.message : `Erro ${res.status}: ${res.statusText}`;
+            if (res.status === 401) {
+                showToast('Sessão expirada. Faça login novamente.', 'error');
+                setTimeout(() => {
+                    window.location.href = 'login.html';
+                }, 1500);
+                return;
+            }
+            throw new Error(errorMessage);
+        }
+
+        const data = await res.json();
+        showToast(editId ? 'Professor atualizado com sucesso!' : 'Professor cadastrado com sucesso!', 'success');
+        closeModal();
+        loadProfessores();
+    } catch (error) {
+        console.error('Erro ao salvar professor:', error);
+        showToast(`Erro ao salvar professor: ${error.message}`, 'error');
+    } finally {
+        isSubmitting = false;
+        submitBtn.disabled = false;
+        btnText.textContent = editId ? 'Atualizar' : 'Salvar';
+    }
+});

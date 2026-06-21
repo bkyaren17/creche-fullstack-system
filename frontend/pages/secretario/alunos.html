@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alunos - Secretário</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background: #f0f2f5; font-family: 'Segoe UI', sans-serif; display: flex; }
+        
+        /* ===== SIDEBAR ===== */
+        .sidebar {
+            min-height: 100vh;
+            background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+            color: white;
+            padding: 0;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+            width: 260px;
+            flex-shrink: 0;
+            transition: all 0.3s ease;
+        }
+        .sidebar-brand {
+            padding: 25px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .sidebar-brand i { font-size: 2rem; color: #8b5cf6; }
+        .sidebar-brand h4 { margin: 0; font-weight: 700; font-size: 1.2rem; }
+        .sidebar-brand span { font-size: 0.7rem; color: #94a3b8; display: block; }
+        .sidebar-menu { padding: 15px 10px; }
+        .sidebar-menu .menu-label { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 1px; color: #64748b; padding: 10px 15px 5px; font-weight: 600; }
+        .sidebar a {
+            color: #cbd5e1;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 18px;
+            border-radius: 10px;
+            margin-bottom: 3px;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+        .sidebar a i { width: 20px; text-align: center; }
+        .sidebar a:hover { background: rgba(139, 92, 246, 0.15); color: white; transform: translateX(5px); }
+        .sidebar a.active { background: #8b5cf6; color: white; box-shadow: 0 4px 15px rgba(139, 92, 246, 0.4); }
+        .sidebar a .badge-sidebar { margin-left: auto; background: #ef4444; color: white; font-size: 0.65rem; padding: 2px 8px; border-radius: 20px; }
+        .sidebar hr { border-color: rgba(255,255,255,0.05); margin: 15px 20px; }
+        .sidebar .logout-btn { color: #f87171; }
+        .sidebar .logout-btn:hover { background: rgba(239, 68, 68, 0.15); color: #fca5a5; }
+
+        /* ===== MAIN ===== */
+        .main-content { padding: 25px 30px; flex: 1; min-height: 100vh; }
+        .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; flex-wrap: wrap; gap: 15px; }
+        .top-bar .page-title h2 { margin: 0; font-weight: 700; color: #0f172a; display: flex; align-items: center; gap: 10px; }
+        .top-bar .page-title h2 i { color: #8b5cf6; }
+        .top-bar .user-info { display: flex; align-items: center; gap: 15px; background: white; padding: 8px 20px 8px 15px; border-radius: 50px; box-shadow: 0 2px 10px rgba(0,0,0,0.04); }
+        .top-bar .user-info .avatar { width: 38px; height: 38px; border-radius: 50%; background: #8b5cf6; color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+        .top-bar .user-info .user-name { font-weight: 600; color: #0f172a; font-size: 0.9rem; }
+        .top-bar .user-info .badge-role { background: #8b5cf6; color: white; padding: 3px 12px; border-radius: 20px; font-size: 0.65rem; font-weight: 600; }
+
+        .card { background: white; padding: 25px; border-radius: 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 25px; }
+        .card h3 { margin-top: 0; margin-bottom: 20px; color: #0f172a; display: flex; align-items: center; gap: 10px; }
+        .card h3 i { color: #8b5cf6; }
+
+        .btn { padding: 10px 20px; border: none; border-radius: 10px; cursor: pointer; font-weight: 600; transition: all 0.3s ease; display: inline-flex; align-items: center; gap: 8px; }
+        .btn-primary { background: #8b5cf6; color: white; }
+        .btn-primary:hover { background: #7c3aed; transform: translateY(-2px); }
+        .btn-warning { background: #f59e0b; color: white; }
+        .btn-warning:hover { background: #d97706; }
+        .btn-danger { background: #ef4444; color: white; }
+        .btn-danger:hover { background: #dc2626; }
+        .btn-secondary { background: #64748b; color: white; }
+        .btn-secondary:hover { background: #475569; }
+        .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
+        .btn-sm i { font-size: 0.8rem; }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none !important; }
+
+        table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+        table thead { background: #f8fafc; }
+        table th { text-align: left; padding: 12px 15px; font-weight: 600; color: #475569; border-bottom: 2px solid #e2e8f0; }
+        table td { padding: 12px 15px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+        table tbody tr:hover { background: #f8fafc; }
+
+        .empty-state { text-align: center; padding: 40px 20px; color: #94a3b8; }
+        .empty-state i { font-size: 3rem; margin-bottom: 15px; display: block; color: #cbd5e1; }
+
+        .toast-container { position: fixed; top: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; }
+        .toast { padding: 15px 25px; border-radius: 12px; color: white; font-weight: 500; box-shadow: 0 5px 20px rgba(0,0,0,0.2); animation: slideInRight 0.5s ease; min-width: 250px; display: flex; align-items: center; gap: 12px; }
+        .toast.success { background: #10b981; }
+        .toast.error { background: #ef4444; }
+        .toast.info { background: #8b5cf6; }
+        .toast.warning { background: #f59e0b; }
+        @keyframes slideInRight { from { opacity: 0; transform: translateX(100px); } to { opacity: 1; transform: translateX(0); } }
+
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 15px; }
+        .form-group { display: flex; flex-direction: column; gap: 5px; }
+        .form-group label { font-size: 0.85rem; font-weight: 600; color: #475569; }
+        .form-group label .required { color: #ef4444; }
+        .form-group input, .form-group select { padding: 10px 15px; border: 2px solid #e2e8f0; border-radius: 10px; font-size: 0.95rem; transition: all 0.3s ease; background: #f8fafc; width: 100%; }
+        .form-group input:focus, .form-group select:focus { border-color: #8b5cf6; outline: none; box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.15); }
+        .form-group input.is-invalid, .form-group select.is-invalid { border-color: #ef4444; }
+        .form-group .invalid-feedback { color: #ef4444; font-size: 0.8rem; margin-top: 3px; }
+        .form-group select option { padding: 8px; }
+
+        .form-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+
+        .menu-toggle { display: none; position: fixed; top: 15px; left: 15px; z-index: 1060; background: #0f172a; color: white; border: none; padding: 12px 15px; border-radius: 10px; font-size: 1.2rem; cursor: pointer; }
+        .sidebar-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1040; }
+        .sidebar-overlay.active { display: block; }
+
+        .acao-buttons { display: flex; gap: 5px; flex-wrap: wrap; }
+
+        /* Status badge */
+        .status-badge {
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+        .status-badge.ativo { background: #d1fae5; color: #065f46; }
+        .status-badge.inativo { background: #fecaca; color: #991b1b; }
+
+        @media (max-width: 768px) {
+            .sidebar { position: fixed; left: -280px; width: 280px; z-index: 1050; transition: left 0.3s ease; height: 100vh; }
+            .sidebar.open { left: 0; }
+            .menu-toggle { display: flex !important; }
+            .main-content { padding: 20px; }
+            .top-bar { flex-direction: column; align-items: flex-start; }
+            .form-grid { grid-template-columns: 1fr; }
+            table { font-size: 0.8rem; }
+            table th, table td { padding: 8px 10px; }
+            .acao-buttons { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Menu Toggle Mobile -->
+<button class="menu-toggle" onclick="toggleSidebar()">
+    <i class="fas fa-bars"></i>
+</button>
+<div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+<!-- SIDEBAR -->
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+        <i class="fas fa-user-tie"></i>
+        <div>
+            <h4>Creche System</h4>
+            <span>Secretaria</span>
+        </div>
+    </div>
+    <div class="sidebar-menu">
+        <div class="menu-label">Dashboard</div>
+        <a href="/pages/secretario/dashboard.html">
+            <i class="fas fa-chart-line"></i> Dashboard
+        </a>
+        <div class="menu-label" style="margin-top: 15px;">Cadastros</div>
+        <a href="/pages/secretario/alunos.html" class="active">
+            <i class="fas fa-child"></i> Alunos
+            <span class="badge-sidebar" id="badgeAlunos">0</span>
+        </a>
+        <a href="/pages/secretario/responsaveis.html">
+            <i class="fas fa-users"></i> Responsáveis
+        </a>
+        <a href="/pages/secretario/educadores.html">
+            <i class="fas fa-chalkboard-teacher"></i> Educadores
+        </a>
+        <a href="/pages/secretario/turmas.html">
+            <i class="fas fa-school"></i> Turmas
+        </a>
+        <div class="menu-label" style="margin-top: 15px;">Gestão</div>
+        <a href="/pages/secretario/frequencia.html">
+            <i class="fas fa-clipboard-list"></i> Frequência
+        </a>
+        <a href="/pages/secretario/financeiro.html">
+            <i class="fas fa-coins"></i> Financeiro
+            <span class="badge-sidebar" style="background: #f59e0b;" id="badgePendentes">0</span>
+        </a>
+        <a href="/pages/secretario/mensalidades.html">
+            <i class="fas fa-calendar-check"></i> Mensalidades
+        </a>
+        <div class="menu-label" style="margin-top: 15px;">Relatórios</div>
+        <a href="/pages/secretario/relatorios.html">
+            <i class="fas fa-file-alt"></i> Relatórios
+        </a>
+        <hr>
+        <a href="#" class="logout-btn" onclick="logout()">
+            <i class="fas fa-sign-out-alt"></i> Sair
+        </a>
+    </div>
+</div>
+
+<!-- MAIN -->
+<div class="main-content">
+    <div class="top-bar">
+        <div class="page-title">
+            <h2><i class="fas fa-child"></i> Gestão de Alunos</h2>
+            <p>Cadastre e gerencie os alunos</p>
+        </div>
+        <div class="user-info">
+            <div class="avatar" id="avatarInicial">S</div>
+            <div>
+                <div class="user-name" id="nomeUsuario">Carregando...</div>
+                <div style="font-size: 0.7rem; color: #94a3b8;">Secretário(a)</div>
+            </div>
+            <span class="badge-role">Secretaria</span>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3><i class="fas fa-user-plus"></i> <span id="formTitle">Cadastrar Aluno</span></h3>
+        <form id="alunoForm" novalidate>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Nome Completo <span class="required">*</span></label>
+                    <input type="text" id="nome" placeholder="Digite o nome do aluno" required>
+                    <div class="invalid-feedback">Nome é obrigatório</div>
+                </div>
+                <div class="form-group">
+                    <label>Data de Nascimento <span class="required">*</span></label>
+                    <input type="date" id="data_nascimento" required>
+                    <div class="invalid-feedback">Data de nascimento é obrigatória</div>
+                </div>
+                <div class="form-group">
+                    <label>Turma</label>
+                    <select id="turma">
+                        <option value="">Selecione uma turma...</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Responsável</label>
+                    <input type="text" id="responsavel" placeholder="Nome do responsável">
+                </div>
+                <div class="form-group">
+                    <label>Contato</label>
+                    <input type="text" id="contato" placeholder="Telefone para contato">
+                </div>
+                <div class="form-group">
+                    <label>Status</label>
+                    <select id="status">
+                        <option value="ativo">Ativo</option>
+                        <option value="inativo">Inativo</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="btnSalvar"><i class="fas fa-save"></i> Salvar</button>
+                <button type="button" class="btn btn-secondary" onclick="limparForm()"><i class="fas fa-undo"></i> Limpar</button>
+                <button type="button" class="btn btn-warning" id="cancelBtn" style="display:none;" onclick="cancelarEdicao()"><i class="fas fa-times"></i> Cancelar</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3><i class="fas fa-list"></i> Lista de Alunos <span id="totalAlunos" style="font-size:0.8rem;color:#94a3b8;font-weight:normal;"></span></h3>
+        <div id="tableContainer"><div class="empty-state"><i class="fas fa-spinner fa-spin"></i><p>Carregando...</p></div></div>
+    </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+/* ============================================
+   VERSÃO ATUALIZADA - ALUNOS COM TURMAS
+   ============================================ */
+
+/* =========================
+   CONFIGURAÇÕES
+========================= */
+const API_URL = "http://127.0.0.1:5000";
+const token = localStorage.getItem("token");
+const user = JSON.parse(localStorage.getItem("user") || "{}");
+
+/* =========================
+   AUTH - VERIFICAÇÃO
+========================= */
+console.log('🔍 Verificando autenticação...');
+console.log('  - Token:', token ? '✅ Presente' : '❌ Ausente');
+
+if (!token) {
+    console.warn('🔒 Token não encontrado, redirecionando...');
+    window.location.href = "/pages/auth/login.html";
+}
+
+const userId = user.id || user._id;
+const userTipo = (user.tipo || user.role || user.type || '').toLowerCase().trim();
+
+console.log('  - Tipo:', userTipo);
+
+if (!userId) {
+    console.warn('🔒 Usuário sem ID, redirecionando...');
+    localStorage.clear();
+    window.location.href = "/pages/auth/login.html";
+}
+
+const tiposPermitidos = ['secretario', 'secretária', 'secretaria', 'sec', 'admin'];
+const isSecretario = tiposPermitidos.some(tipo => userTipo.includes(tipo)) || 
+                     (userTipo === 'admin') ||
+                     (user.email && user.email.toLowerCase().includes('secret'));
+
+console.log('  - É secretário?', isSecretario);
+
+if (!isSecretario) {
+    alert(`⚠️ Acesso negado!\n\nSeu tipo de usuário é: "${userTipo || 'não definido'}"`);
+    localStorage.clear();
+    window.location.href = "/pages/auth/login.html";
+}
+
+// Atualizar nome do usuário
+document.getElementById("nomeUsuario").textContent = user.nome || "Secretário(a)";
+document.getElementById("avatarInicial").textContent = (user.nome || "S").charAt(0).toUpperCase();
+
+/* =========================
+   VARIÁVEIS GLOBAIS
+========================= */
+let editId = null;
+let listaTurmas = [];
+
+/* =========================
+   TOAST NOTIFICATIONS
+========================= */
+function showToast(msg, type = "info", duration = 3000) {
+    const container = document.getElementById("toastContainer");
+    const toast = document.createElement("div");
+    toast.className = `toast ${type}`;
+    const iconMap = { 
+        success: 'fa-check-circle', 
+        error: 'fa-exclamation-circle', 
+        warning: 'fa-exclamation-triangle',
+        info: 'fa-info-circle' 
+    };
+    toast.innerHTML = `<i class="fas ${iconMap[type] || iconMap.info}"></i><span>${msg}</span>`;
+    container.appendChild(toast);
+    setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateX(100px)';
+        toast.style.transition = 'all 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+    }, duration);
+}
+
+/* =========================
+   TOGGLE SIDEBAR
+========================= */
+function toggleSidebar() {
+    document.getElementById("sidebar").classList.toggle("open");
+    document.querySelector(".sidebar-overlay").classList.toggle("active");
+}
+
+/* =========================
+   LOGOUT
+========================= */
+function logout() {
+    if (confirm("Tem certeza que deseja sair?")) {
+        localStorage.clear();
+        window.location.href = "/pages/auth/login.html";
+    }
+}
+
+/* =========================
+   LIMPAR FORMULÁRIO
+========================= */
+function limparForm() {
+    document.getElementById("alunoForm").reset();
+    document.getElementById("nome").classList.remove("is-invalid");
+    document.getElementById("data_nascimento").classList.remove("is-invalid");
+    document.getElementById("turma").classList.remove("is-invalid");
+    document.getElementById("status").value = "ativo";
+    editId = null;
+    document.getElementById("formTitle").textContent = "Cadastrar Aluno";
+    document.getElementById("cancelBtn").style.display = "none";
+    document.getElementById("btnSalvar").innerHTML = '<i class="fas fa-save"></i> Salvar';
+}
+
+function cancelarEdicao() { 
+    limparForm(); 
+    showToast("Edição cancelada", "info");
+}
+
+/* =========================
+   CARREGAR TURMAS - NOVO!
+========================= */
+async function loadTurmas() {
+    try {
+        console.log('🔄 Carregando turmas...');
+        
+        // Tenta buscar do cache primeiro
+        const cached = localStorage.getItem('turmas_cache');
+        if (cached) {
+            try {
+                const data = JSON.parse(cached);
+                if (data && data.length > 0) {
+                    listaTurmas = data;
+                    atualizarSelectTurmas(data);
+                    console.log('📋 Turmas carregadas do cache:', data.length);
+                    return;
+                }
+            } catch (e) {}
+        }
+
+        // Busca da API
+        const res = await fetch(`${API_URL}/api/turmas`, {
+            headers: { 
+                "Authorization": "Bearer " + token,
+                "Accept": "application/json"
+            }
+        });
+
+        if (res.status === 401) {
+            showToast("Sessão expirada.", "error");
+            return;
+        }
+
+        if (!res.ok) {
+            if (res.status === 500) {
+                console.warn('⚠️ Servidor com erro 500, usando dados mock');
+                const mockData = getMockTurmas();
+                listaTurmas = mockData;
+                localStorage.setItem('turmas_cache', JSON.stringify(mockData));
+                atualizarSelectTurmas(mockData);
+                return;
+            }
+            throw new Error(`Erro ${res.status} ao carregar turmas`);
+        }
+
+        const data = await res.json();
+        const turmas = extractArray(data);
+        
+        if (turmas && turmas.length > 0) {
+            listaTurmas = turmas;
+            localStorage.setItem('turmas_cache', JSON.stringify(turmas));
+            atualizarSelectTurmas(turmas);
+            console.log('📋 Turmas carregadas da API:', turmas.length);
+        } else {
+            // Se não tem turmas, usar mock
+            const mockData = getMockTurmas();
+            listaTurmas = mockData;
+            localStorage.setItem('turmas_cache', JSON.stringify(mockData));
+            atualizarSelectTurmas(mockData);
+            showToast('⚠️ Nenhuma turma cadastrada. Usando exemplo.', 'warning');
+        }
+
+    } catch (error) {
+        console.error('❌ Erro ao carregar turmas:', error);
+        // Fallback: usar dados mock
+        const mockData = getMockTurmas();
+        listaTurmas = mockData;
+        localStorage.setItem('turmas_cache', JSON.stringify(mockData));
+        atualizarSelectTurmas(mockData);
+        showToast('⚠️ Modo offline - usando turmas de exemplo', 'warning');
+    }
+}
+
+/* =========================
+   DADOS MOCK PARA TURMAS
+========================= */
+function getMockTurmas() {
+    return [
+        { _id: '1', id: '1', nome: 'Berçário I - Manhã', serie: 'Berçário I', capacidade: 10 },
+        { _id: '2', id: '2', nome: 'Berçário II - Tarde', serie: 'Berçário II', capacidade: 12 },
+        { _id: '3', id: '3', nome: 'Maternal I - Manhã', serie: 'Maternal I', capacidade: 15 },
+        { _id: '4', id: '4', nome: 'Maternal II - Tarde', serie: 'Maternal II', capacidade: 15 },
+        { _id: '5', id: '5', nome: 'Jardim I - Manhã', serie: 'Jardim I', capacidade: 20 },
+        { _id: '6', id: '6', nome: 'Jardim II - Tarde', serie: 'Jardim II', capacidade: 20 },
+        { _id: '7', id: '7', nome: 'Pré-escola I - Manhã', serie: 'Pré-escola I', capacidade: 25 },
+        { _id: '8', id: '8', nome: 'Pré-escola II - Tarde', serie: 'Pré-escola II', capacidade: 25 }
+    ];
+}
+
+/* =========================
+   ATUALIZAR SELECT DE TURMAS
+========================= */
+function atualizarSelectTurmas(turmas) {
+    const select = document.getElementById('turma');
+    const valorAtual = select.value;
+    
+    select.innerHTML = '<option value="">Selecione uma turma...</option>';
+    
+    if (turmas && turmas.length > 0) {
+        turmas.forEach(t => {
+            const id = t._id || t.id || '';
+            const nome = t.nome || 'Sem nome';
+            const option = document.createElement('option');
+            option.value = id;
+            option.textContent = nome;
+            select.appendChild(option);
+        });
+    } else {
+        const option = document.createElement('option');
+        option.value = '';
+        option.textContent = 'Nenhuma turma disponível';
+        option.disabled = true;
+        select.appendChild(option);
+    }
+    
+    // Restaurar valor selecionado se existir
+    if (valorAtual) {
+        select.value = valorAtual;
+    }
+}
+
+/* =========================
+   FUNÇÃO PARA EXTRAIR ARRAY
+========================= */
+function extractArray(data) {
+    if (Array.isArray(data)) return data;
+    if (data && data.turmas && Array.isArray(data.turmas)) return data.turmas;
+    if (data && data.data && Array.isArray(data.data)) return data.data;
+    if (data && data.items && Array.isArray(data.items)) return data.items;
+    if (data && data.resultados && Array.isArray(data.resultados)) return data.resultados;
+    return [];
+}
+
+/* =========================
+   CARREGAR ALUNOS
+========================= */
+async function loadAlunos() {
+    const container = document.getElementById("tableContainer");
+    
+    try {
+        const res = await fetch(`${API_URL}/api/secretario/alunos`, {
+            headers: { 
+                "Authorization": "Bearer " + token,
+                "Accept": "application/json"
+            }
+        });
+
+        if (res.status === 401) {
+            showToast("Sessão expirada. Faça login novamente.", "error");
+            localStorage.clear();
+            setTimeout(() => window.location.href = "/pages/auth/login.html", 1500);
+            return;
+        }
+
+        if (!res.ok) {
+            throw new Error(`Erro ${res.status} ao carregar alunos`);
+        }
+
+        const data = await res.json();
+        
+        if (!data || data.length === 0) {
+            container.innerHTML = `
+                <div class="empty-state">
+                    <i class="fas fa-child"></i>
+                    <h4>Nenhum aluno cadastrado</h4>
+                    <p>Comece cadastrando o primeiro aluno!</p>
+                </div>
+            `;
+            document.getElementById("totalAlunos").textContent = "";
+            document.getElementById("badgeAlunos").textContent = "0";
+            return;
+        }
+
+        document.getElementById("totalAlunos").textContent = `(${data.length} alunos)`;
+        document.getElementById("badgeAlunos").textContent = data.length;
+
+        let html = `
+            <div style="overflow-x:auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Nome</th>
+                            <th>Data Nasc.</th>
+                            <th>Turma</th>
+                            <th>Responsável</th>
+                            <th>Status</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+        `;
+
+        data.forEach((a, i) => {
+            const id = a._id || a.id || '';
+            const nome = (a.nome || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+            const dataNasc = a.data_nascimento || '';
+            const turma = a.turma || '';
+            const responsavel = (a.responsavel || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+            const contato = (a.contato || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+            const status = a.status || 'ativo';
+            const statusClass = status === 'ativo' ? 'ativo' : 'inativo';
+            const statusText = status === 'ativo' ? 'Ativo' : 'Inativo';
+            
+            // Buscar nome da turma pelo ID
+            let nomeTurma = turma;
+            if (turma && listaTurmas.length > 0) {
+                const turmaEncontrada = listaTurmas.find(t => (t._id || t.id) === turma);
+                if (turmaEncontrada) {
+                    nomeTurma = turmaEncontrada.nome;
+                }
+            }
+            
+            html += `<tr>
+                <td>${i+1}</td>
+                <td><strong>${a.nome || 'Sem nome'}</strong></td>
+                <td>${dataNasc ? new Date(dataNasc).toLocaleDateString('pt-BR') : '-'}</td>
+                <td>${nomeTurma || 'Sem turma'}</td>
+                <td>${a.responsavel || '-'}</td>
+                <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+                <td>
+                    <div class="acao-buttons">
+                        <button class="btn btn-warning btn-sm" onclick="editarAluno('${id}','${nome}','${dataNasc}','${turma}','${responsavel}','${contato}','${status}')">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-danger btn-sm" onclick="deletarAluno('${id}')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </td>
+            </tr>`;
+        });
+
+        html += `</tbody></table></div>`;
+        container.innerHTML = html;
+
+    } catch (error) {
+        console.error('❌ Erro ao carregar alunos:', error);
+        container.innerHTML = `
+            <div class="empty-state">
+                <i class="fas fa-exclamation-triangle" style="color:#ef4444;"></i>
+                <h4 style="color:#ef4444;">Erro ao carregar</h4>
+                <p style="color:#64748b;">${error.message || 'Tente novamente mais tarde'}</p>
+                <button class="btn btn-primary" onclick="loadAlunos()" style="margin-top:15px;">
+                    <i class="fas fa-redo"></i> Tentar novamente
+                </button>
+            </div>
+        `;
+    }
+}
+
+/* =========================
+   EDITAR ALUNO
+========================= */
+function editarAluno(id, nome, data_nascimento, turma, responsavel, contato, status) {
+    editId = id;
+    document.getElementById("nome").value = nome || '';
+    document.getElementById("data_nascimento").value = data_nascimento || '';
+    document.getElementById("turma").value = turma || '';
+    document.getElementById("responsavel").value = responsavel || '';
+    document.getElementById("contato").value = contato || '';
+    document.getElementById("status").value = status || 'ativo';
+    document.getElementById("formTitle").textContent = "✏️ Editar Aluno";
+    document.getElementById("cancelBtn").style.display = "inline-flex";
+    document.getElementById("btnSalvar").innerHTML = '<i class="fas fa-save"></i> Atualizar';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* =========================
+   DELETAR ALUNO
+========================= */
+async function deletarAluno(id) {
+    if (!id) {
+        showToast("ID do aluno não encontrado", "error");
+        return;
+    }
+    
+    if (!confirm("⚠️ Tem certeza que deseja excluir este aluno?\n\nEsta ação não pode ser desfeita!")) {
+        return;
+    }
+
+    try {
+        const res = await fetch(`${API_URL}/api/secretario/alunos/${id}`, {
+            method: "DELETE",
+            headers: { 
+                "Authorization": "Bearer " + token,
+                "Accept": "application/json"
+            }
+        });
+
+        if (res.status === 401) {
+            showToast("Sessão expirada. Faça login novamente.", "error");
+            localStorage.clear();
+            setTimeout(() => window.location.href = "/pages/auth/login.html", 1500);
+            return;
+        }
+
+        if (!res.ok) {
+            const errorData = await res.json().catch(() => ({}));
+            throw new Error(errorData.message || "Erro ao excluir aluno");
+        }
+
+        showToast("🗑️ Aluno excluído com sucesso!", "success");
+        loadAlunos();
+
+    } catch (error) {
+        console.error('❌ Erro ao excluir:', error);
+        showToast(`❌ ${error.message || "Erro ao excluir aluno"}`, "error");
+    }
+}
+
+/* =========================
+   SALVAR ALUNO
+========================= */
+document.getElementById("alunoForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const nome = document.getElementById("nome").value.trim();
+    const data_nascimento = document.getElementById("data_nascimento").value;
+    const turma = document.getElementById("turma").value;
+    const responsavel = document.getElementById("responsavel").value.trim();
+    const contato = document.getElementById("contato").value.trim();
+    const status = document.getElementById("status").value;
+
+    // Validação
+    let isValid = true;
+    if (!nome) {
+        document.getElementById("nome").classList.add("is-invalid");
+        isValid = false;
+    } else {
+        document.getElementById("nome").classList.remove("is-invalid");
+    }
+
+    if (!data_nascimento) {
+        document.getElementById("data_nascimento").classList.add("is-invalid");
+        isValid = false;
+    } else {
+        document.getElementById("data_nascimento").classList.remove("is-invalid");
+    }
+
+    if (!isValid) {
+        showToast("❌ Preencha todos os campos obrigatórios (*)", "error");
+        return;
+    }
+
+    const btnSalvar = document.getElementById("btnSalvar");
+    btnSalvar.disabled = true;
+    btnSalvar.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Salvando...';
+
+    const body = { 
+        nome, 
+        data_nascimento, 
+        turma: turma || null,
+        responsavel, 
+        contato,
+        status
+    };
+
+    const url = editId 
+        ? `${API_URL}/api/secretario/alunos/${editId}` 
+        : `${API_URL}/api/secretario/alunos`;
+    const method = editId ? "PUT" : "POST";
+
+    try {
+        const res = await fetch(url, {
+            method,
+            headers: { 
+                "Content-Type": "application/json", 
+                "Authorization": "Bearer " + token,
+                "Accept": "application/json"
+            },
+            body: JSON.stringify(body)
+        });
+
+        if (res.status === 401) {
+            showToast("Sessão expirada. Faça login novamente.", "error");
+            localStorage.clear();
+            setTimeout(() => window.location.href = "/pages/auth/login.html", 1500);
+            return;
+        }
+
+        if (!res.ok) {
+            const errorData = await res.json().catch(() => ({}));
+            throw new Error(errorData.message || "Erro ao salvar aluno");
+        }
+
+        showToast(editId ? "✅ Aluno atualizado com sucesso!" : "✅ Aluno cadastrado com sucesso!", "success");
+        limparForm();
+        loadAlunos();
+
+    } catch (error) {
+        console.error('❌ Erro ao salvar:', error);
+        showToast(`❌ ${error.message || "Erro ao salvar aluno"}`, "error");
+    } finally {
+        btnSalvar.disabled = false;
+        btnSalvar.innerHTML = editId ? '<i class="fas fa-save"></i> Atualizar' : '<i class="fas fa-save"></i> Salvar';
+    }
+});
+
+/* =========================
+   INICIALIZAR
+========================= */
+document.addEventListener('DOMContentLoaded', async function() {
+    console.log('🚀 Página de Alunos iniciada');
+    
+    // Carregar turmas primeiro
+    await loadTurmas();
+    
+    // Depois carregar alunos
+    loadAlunos();
+
+    // Fechar sidebar ao clicar fora no mobile
+    document.addEventListener('click', function(e) {
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.querySelector('.sidebar-overlay');
+        const toggle = document.querySelector('.menu-toggle');
+        
+        if (window.innerWidth <= 768) {
+            if (sidebar && !sidebar.contains(e.target) && toggle && !toggle.contains(e.target)) {
+                sidebar.classList.remove('open');
+                if (overlay) overlay.classList.remove('active');
+            }
+        }
+    });
+});
+
+console.log('✅ Página de Alunos carregada!');
+console.log('📌 Informações:');
+console.log('  - Token:', token ? '✅ Presente' : '❌ Ausente');
+console.log('  - Usuário:', user.nome || '❌ Não definido');
+console.log('  - Tipo:', userTipo);
+console.log('  - É secretário?', isSecretario);
+</script>
+</body>
+</html>

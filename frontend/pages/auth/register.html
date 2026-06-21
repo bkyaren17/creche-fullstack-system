@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Registro - Creche System</title>
+
+<!-- Bootstrap 5 -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+    :root {
+        --primary-color: #4e73df;
+        --primary-dark: #2e59d9;
+        --success-color: #1cc88a;
+        --gradient-start: #4e73df;
+        --gradient-end: #224abe;
+    }
+
+    body {
+        background: linear-gradient(135deg, var(--gradient-start) 0%, var(--gradient-end) 100%);
+        min-height: 100vh;
+        margin: 0;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        padding: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .register-wrapper {
+        width: 100%;
+        max-width: 480px;
+        animation: slideUp 0.6s ease-out;
+    }
+
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .brand-header {
+        text-align: center;
+        color: white;
+        margin-bottom: 30px;
+    }
+
+    .brand-header h1 {
+        font-size: 2.2rem;
+        font-weight: 700;
+        letter-spacing: 2px;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        margin-bottom: 5px;
+    }
+
+    .brand-header p {
+        font-size: 1rem;
+        opacity: 0.9;
+        letter-spacing: 1px;
+        margin: 0;
+    }
+
+    .register-card {
+        background: white;
+        border-radius: 20px;
+        padding: 40px;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+
+    .register-card .icon-container {
+        text-align: center;
+        margin-bottom: 25px;
+    }
+
+    .register-card .icon-container i {
+        font-size: 3rem;
+        color: var(--primary-color);
+        background: rgba(78, 115, 223, 0.1);
+        padding: 20px;
+        border-radius: 50%;
+    }
+
+    .register-card h3 {
+        color: #2d3748;
+        font-weight: 700;
+        text-align: center;
+        margin-bottom: 8px;
+    }
+
+    .register-card .subtitle {
+        text-align: center;
+        color: #718096;
+        font-size: 0.9rem;
+        margin-bottom: 25px;
+    }
+
+    .form-floating {
+        margin-bottom: 15px;
+    }
+
+    .form-floating input,
+    .form-floating select {
+        border-radius: 12px;
+        border: 2px solid #e2e8f0;
+        transition: all 0.3s ease;
+        height: 58px;
+        font-size: 0.95rem;
+        background: white;
+    }
+
+    .form-floating input:focus,
+    .form-floating select:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(78, 115, 223, 0.15);
+    }
+
+    .form-floating input.is-valid {
+        border-color: var(--success-color);
+    }
+
+    .form-floating input.is-invalid {
+        border-color: #e53e3e;
+    }
+
+    .form-floating label {
+        color: #718096;
+        font-weight: 500;
+    }
+
+    .form-floating select {
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23718096' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10z'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 15px center;
+        background-size: 12px;
+        padding-right: 40px;
+    }
+
+    .form-floating select option {
+        padding: 10px;
+    }
+
+    .password-toggle {
+        position: absolute;
+        right: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        cursor: pointer;
+        color: #718096;
+        z-index: 3;
+        background: white;
+        padding: 5px;
+        border-radius: 50%;
+        transition: all 0.3s ease;
+    }
+
+    .password-toggle:hover {
+        color: var(--primary-color);
+    }
+
+    .password-strength {
+        margin-top: 5px;
+        height: 4px;
+        border-radius: 2px;
+        background: #e2e8f0;
+        overflow: hidden;
+        transition: all 0.3s ease;
+    }
+
+    .password-strength-bar {
+        height: 100%;
+        width: 0%;
+        transition: all 0.3s ease;
+        border-radius: 2px;
+    }
+
+    .password-strength-text {
+        font-size: 0.75rem;
+        margin-top: 3px;
+        color: #718096;
+    }
+
+    .btn-register {
+        background: linear-gradient(135deg, var(--success-color) 0%, #0ea37a 100%);
+        border: none;
+        padding: 14px;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 1rem;
+        color: white;
+        transition: all 0.3s ease;
+        margin-top: 10px;
+        letter-spacing: 0.5px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .btn-register:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(28, 200, 138, 0.3);
+        color: white;
+    }
+
+    .btn-register:active {
+        transform: translateY(0);
+    }
+
+    .btn-register:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+        transform: none !important;
+    }
+
+    .btn-register i {
+        margin-right: 8px;
+    }
+
+    .btn-login {
+        border-radius: 12px;
+        padding: 12px;
+        font-weight: 600;
+        border: 2px solid #e2e8f0;
+        color: #2d3748;
+        transition: all 0.3s ease;
+        margin-top: 15px;
+        background: transparent;
+        width: 100%;
+    }
+
+    .btn-login:hover {
+        background: #f7fafc;
+        border-color: var(--primary-color);
+        color: var(--primary-color);
+    }
+
+    .btn-login i {
+        margin-right: 8px;
+    }
+
+    .divider {
+        display: flex;
+        align-items: center;
+        text-align: center;
+        margin: 20px 0;
+    }
+
+    .divider::before,
+    .divider::after {
+        content: '';
+        flex: 1;
+        border-bottom: 2px solid #e2e8f0;
+    }
+
+    .divider span {
+        padding: 0 15px;
+        color: #718096;
+        font-size: 0.85rem;
+        font-weight: 500;
+    }
+
+    #msg {
+        margin-top: 15px;
+        font-weight: 500;
+        min-height: 30px;
+        padding: 8px;
+        border-radius: 8px;
+        text-align: center;
+    }
+
+    #msg.success {
+        background: #f0fff4;
+        color: #38a169;
+        border: 1px solid #c6f6d5;
+    }
+
+    #msg.error {
+        background: #fff5f5;
+        color: #e53e3e;
+        border: 1px solid #feb2b2;
+    }
+
+    #msg.loading {
+        background: #ebf8ff;
+        color: #3182ce;
+        border: 1px solid #bee3f8;
+    }
+
+    #msg.info {
+        background: #fefcbf;
+        color: #d69e2e;
+        border: 1px solid #f6e05e;
+    }
+
+    .spinner-border-sm {
+        width: 1.2rem;
+        height: 1.2rem;
+        margin-right: 8px;
+    }
+
+    .form-text {
+        font-size: 0.75rem;
+        color: #718096;
+        margin-top: 3px;
+    }
+
+    .validation-icon {
+        position: absolute;
+        right: 45px;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 3;
+    }
+
+    @media (max-width: 576px) {
+        .register-card {
+            padding: 25px;
+        }
+
+        .brand-header h1 {
+            font-size: 1.8rem;
+        }
+
+        .form-floating input,
+        .form-floating select {
+            height: 50px;
+            font-size: 0.9rem;
+        }
+    }
+
+    /* Animações */
+    .fade-in {
+        animation: fadeIn 0.8s ease-in;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+        }
+        to {
+            opacity: 1;
+        }
+    }
+
+    /* Tooltip personalizado para força da senha */
+    .strength-tooltip {
+        position: absolute;
+        right: 10px;
+        top: -25px;
+        background: #2d3748;
+        color: white;
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-size: 0.7rem;
+        white-space: nowrap;
+        opacity: 0;
+        transition: all 0.3s ease;
+        pointer-events: none;
+    }
+
+    .strength-tooltip.show {
+        opacity: 1;
+        top: -35px;
+    }
+</style>
+</head>
+<body>
+
+<div class="register-wrapper">
+    <div class="brand-header">
+        <h1><i class="fas fa-child me-2"></i>Creche System</h1>
+        <p>Crie sua conta e comece agora</p>
+    </div>
+
+    <div class="register-card fade-in">
+        <div class="icon-container">
+            <i class="fas fa-user-plus"></i>
+        </div>
+
+        <h3>Criar Conta</h3>
+        <p class="subtitle">Preencha os dados para se cadastrar</p>
+
+        <form id="registerForm" novalidate>
+            <!-- Nome completo -->
+            <div class="form-floating">
+                <input type="text" class="form-control" id="nome" placeholder="Seu nome completo" required>
+                <label for="nome"><i class="fas fa-user me-2"></i>Nome completo</label>
+                <div class="invalid-feedback">
+                    Por favor, insira seu nome completo (mínimo 3 caracteres)
+                </div>
+            </div>
+
+            <!-- Email -->
+            <div class="form-floating">
+                <input type="email" class="form-control" id="email" placeholder="seu@email.com" required>
+                <label for="email"><i class="fas fa-envelope me-2"></i>Email</label>
+                <div class="invalid-feedback">
+                    Por favor, insira um email válido
+                </div>
+            </div>
+
+            <!-- Senha -->
+            <div class="form-floating position-relative">
+                <input type="password" class="form-control" id="senha" placeholder="Sua senha" required minlength="6">
+                <label for="senha"><i class="fas fa-lock me-2"></i>Senha</label>
+                <span class="password-toggle" id="togglePassword">
+                    <i class="fas fa-eye"></i>
+                </span>
+                <div class="password-strength">
+                    <div class="password-strength-bar" id="strengthBar"></div>
+                </div>
+                <div class="password-strength-text" id="strengthText"></div>
+                <div class="invalid-feedback">
+                    A senha deve ter no mínimo 6 caracteres
+                </div>
+            </div>
+
+            <!-- Tipo de usuário -->
+            <div class="form-floating">
+                <select class="form-control" id="tipo" required>
+                    <option value="">Selecione...</option>
+                    <option value="responsavel">👨‍👩‍👦 Responsável</option>
+                    <option value="funcionario">👨‍💼 Funcionário</option>
+                    <option value="educador">👩‍🏫 Educador</option>
+                </select>
+                <label for="tipo"><i class="fas fa-user-tag me-2"></i>Tipo de usuário</label>
+                <div class="invalid-feedback">
+                    Por favor, selecione um tipo de usuário
+                </div>
+            </div>
+
+            <!-- Termos e condições -->
+            <div class="form-check mb-3">
+                <input class="form-check-input" type="checkbox" id="terms" required>
+                <label class="form-check-label" for="terms" style="font-size: 0.85rem; color: #4a5568;">
+                    Li e concordo com os <a href="#" style="color: var(--primary-color); text-decoration: none; font-weight: 500;">Termos de Serviço</a> e <a href="#" style="color: var(--primary-color); text-decoration: none; font-weight: 500;">Política de Privacidade</a>
+                </label>
+                <div class="invalid-feedback">
+                    Você deve concordar com os termos para continuar
+                </div>
+            </div>
+
+            <button class="btn btn-register w-100" type="submit" id="registerBtn">
+                <i class="fas fa-user-plus"></i>
+                <span id="btnText">Criar Conta</span>
+            </button>
+        </form>
+
+        <div id="msg"></div>
+
+        <div class="divider">
+            <span>já tem conta?</span>
+        </div>
+
+        <a href="login.html" class="btn btn-login">
+            <i class="fas fa-sign-in-alt"></i>
+            Fazer Login
+        </a>
+    </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+const API_URL = "http://127.0.0.1:5000";
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Elementos do DOM
+    const form = document.getElementById('registerForm');
+    const nomeInput = document.getElementById('nome');
+    const emailInput = document.getElementById('email');
+    const senhaInput = document.getElementById('senha');
+    const tipoSelect = document.getElementById('tipo');
+    const termsCheck = document.getElementById('terms');
+    const registerBtn = document.getElementById('registerBtn');
+    const btnText = document.getElementById('btnText');
+    const msgDiv = document.getElementById('msg');
+    const togglePassword = document.getElementById('togglePassword');
+    const strengthBar = document.getElementById('strengthBar');
+    const strengthText = document.getElementById('strengthText');
+
+    // Toggle password visibility
+    togglePassword.addEventListener('click', function() {
+        const icon = this.querySelector('i');
+        if (senhaInput.type === 'password') {
+            senhaInput.type = 'text';
+            icon.classList.remove('fa-eye');
+            icon.classList.add('fa-eye-slash');
+        } else {
+            senhaInput.type = 'password';
+            icon.classList.remove('fa-eye-slash');
+            icon.classList.add('fa-eye');
+        }
+    });
+
+    // Validação de email em tempo real
+    function validateEmail(email) {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    }
+
+    // Validação de força da senha
+    function checkPasswordStrength(password) {
+        let strength = 0;
+        let feedback = '';
+
+        if (password.length === 0) {
+            strengthBar.style.width = '0%';
+            strengthBar.style.background = '#e2e8f0';
+            strengthText.textContent = '';
+            return;
+        }
+
+        if (password.length >= 6) strength++;
+        if (password.length >= 10) strength++;
+        if (/[A-Z]/.test(password)) strength++;
+        if (/[0-9]/.test(password)) strength++;
+        if (/[^A-Za-z0-9]/.test(password)) strength++;
+
+        const percentage = (strength / 5) * 100;
+        strengthBar.style.width = percentage + '%';
+
+        if (percentage <= 20) {
+            strengthBar.style.background = '#e53e3e';
+            feedback = 'Senha muito fraca';
+        } else if (percentage <= 40) {
+            strengthBar.style.background = '#ed8936';
+            feedback = 'Senha fraca';
+        } else if (percentage <= 60) {
+            strengthBar.style.background = '#ecc94b';
+            feedback = 'Senha média';
+        } else if (percentage <= 80) {
+            strengthBar.style.background = '#48bb78';
+            feedback = 'Senha forte';
+        } else {
+            strengthBar.style.background = '#38a169';
+            feedback = 'Senha muito forte 🎉';
+        }
+
+        strengthText.textContent = feedback;
+    }
+
+    // Evento para verificar força da senha
+    senhaInput.addEventListener('input', function() {
+        checkPasswordStrength(this.value);
+        
+        // Validar tamanho mínimo
+        if (this.value.length > 0 && this.value.length < 6) {
+            this.classList.add('is-invalid');
+        } else if (this.value.length >= 6) {
+            this.classList.remove('is-invalid');
+            this.classList.add('is-valid');
+        }
+    });
+
+    // Validação de email ao perder foco
+    emailInput.addEventListener('blur', function() {
+        if (this.value && !validateEmail(this.value)) {
+            this.classList.add('is-invalid');
+            this.classList.remove('is-valid');
+        } else if (this.value) {
+            this.classList.remove('is-invalid');
+            this.classList.add('is-valid');
+        }
+    });
+
+    // Validação de nome ao perder foco
+    nomeInput.addEventListener('blur', function() {
+        if (this.value && this.value.trim().length < 3) {
+            this.classList.add('is-invalid');
+            this.classList.remove('is-valid');
+        } else if (this.value) {
+            this.classList.remove('is-invalid');
+            this.classList.add('is-valid');
+        }
+    });
+
+    // Validação do select
+    tipoSelect.addEventListener('change', function() {
+        if (this.value) {
+            this.classList.remove('is-invalid');
+            this.classList.add('is-valid');
+        }
+    });
+
+    function showMessage(text, type = 'info') {
+        msgDiv.className = type;
+        msgDiv.innerHTML = text;
+    }
+
+    function clearMessage() {
+        msgDiv.className = '';
+        msgDiv.innerHTML = '';
+    }
+
+    // Função para resetar o formulário
+    function resetForm() {
+        form.reset();
+        nomeInput.classList.remove('is-valid', 'is-invalid');
+        emailInput.classList.remove('is-valid', 'is-invalid');
+        senhaInput.classList.remove('is-valid', 'is-invalid');
+        tipoSelect.classList.remove('is-valid', 'is-invalid');
+        strengthBar.style.width = '0%';
+        strengthText.textContent = '';
+        registerBtn.disabled = false;
+        btnText.innerHTML = '<i class="fas fa-user-plus"></i> Criar Conta';
+    }
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        clearMessage();
+
+        // Validação do formulário
+        const nome = nomeInput.value.trim();
+        const email = emailInput.value.trim();
+        const senha = senhaInput.value;
+        const tipo = tipoSelect.value;
+        const termsAccepted = termsCheck.checked;
+
+        // Validações
+        if (!nome || nome.length < 3) {
+            showMessage('❌ Nome completo é obrigatório (mínimo 3 caracteres)', 'error');
+            nomeInput.focus();
+            return;
+        }
+
+        if (!email || !validateEmail(email)) {
+            showMessage('❌ Por favor, insira um email válido', 'error');
+            emailInput.focus();
+            return;
+        }
+
+        if (!senha || senha.length < 6) {
+            showMessage('❌ A senha deve ter no mínimo 6 caracteres', 'error');
+            senhaInput.focus();
+            return;
+        }
+
+        if (!tipo) {
+            showMessage('❌ Por favor, selecione o tipo de usuário', 'error');
+            tipoSelect.focus();
+            return;
+        }
+
+        if (!termsAccepted) {
+            showMessage('❌ Você deve concordar com os termos de serviço', 'error');
+            termsCheck.focus();
+            return;
+        }
+
+        // Desabilitar botão
+        registerBtn.disabled = true;
+        btnText.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Criando conta...';
+        showMessage('⏳ Criando sua conta...', 'loading');
+
+        try {
+            const response = await fetch(`${API_URL}/api/auth/register`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({ 
+                    nome, 
+                    email, 
+                    senha, 
+                    tipo 
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                // Tratamento específico para erros do mongoose
+                let errorMessage = data.message || 'Erro ao criar conta';
+                
+                if (data.errors) {
+                    // Erros de validação do mongoose
+                    const validationErrors = Object.values(data.errors).map(err => err.message).join(', ');
+                    errorMessage = validationErrors || errorMessage;
+                } else if (data.code === 11000) {
+                    // Erro de duplicata (email já existe)
+                    errorMessage = 'Este email já está cadastrado. Por favor, use outro email.';
+                }
+
+                throw new Error(errorMessage);
+            }
+
+            showMessage('✅ Conta criada com sucesso! Redirecionando para o login...', 'success');
+            
+            // Resetar formulário
+            resetForm();
+            
+            // Redirecionar para login após 2 segundos
+            setTimeout(() => {
+                window.location.href = 'login.html';
+            }, 2000);
+
+        } catch (error) {
+            console.error('Erro no registro:', error);
+            showMessage(`❌ ${error.message || 'Erro de conexão com o servidor'}`, 'error');
+            registerBtn.disabled = false;
+            btnText.innerHTML = '<i class="fas fa-user-plus"></i> Criar Conta';
+        }
+    });
+
+    // Limpar mensagens ao interagir com o formulário
+    form.querySelectorAll('input, select').forEach(element => {
+        element.addEventListener('input', clearMessage);
+        element.addEventListener('change', clearMessage);
+    });
+
+    // Auto-focus no primeiro campo
+    nomeInput.focus();
+
+    console.log('🔐 Sistema de Registro inicializado');
+});
+</script>
+
+</body>
+</html>
